@@ -33,7 +33,7 @@ export function Footer() {
     return `${value.toFixed(6)} SOL`;
   };
 
-  const formatFinalization = (value: number | null) => {
+  const formatBlockTime = (value: number | null) => {
     if (value === null) return "—";
     return `${value.toFixed(0)}ms`;
   };
@@ -45,7 +45,10 @@ export function Footer() {
   return (
     <footer className="footer fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-background/80 backdrop-blur-sm transition-colors duration-300 max-[639px]:hidden">
       <div className="mx-auto flex h-10 w-full max-w-310 items-center justify-between px-4 min-[640px]:h-11 min-[640px]:px-5 lg:px-8">
-        <div className="flex items-center gap-4 text-[10px] min-[640px]:gap-5 min-[640px]:text-[11px]">
+        <div
+          data-tour="metrics"
+          className="flex items-center gap-4 text-[10px] min-[640px]:gap-5 min-[640px]:text-[11px]"
+        >
           <div className="flex items-center gap-2 text-muted">
             <span className="font-medium tracking-[0.08em] uppercase">TPS</span>
             <span className="text-foreground font-mono tabular-nums">{isLoading ? "—" : formatTPS(tps)}</span>
@@ -57,8 +60,8 @@ export function Footer() {
           </div>
           <span className="hidden min-[640px]:inline-block w-px h-4 bg-white/10" aria-hidden="true" />
           <div className="flex items-center gap-2 text-muted">
-            <span className="font-medium tracking-[0.08em] uppercase">Finalization</span>
-            <span className="text-foreground font-mono tabular-nums">{isLoading ? "—" : formatFinalization(slotTimeMs)}</span>
+            <span className="font-medium tracking-[0.08em] uppercase">Block time</span>
+            <span className="text-foreground font-mono tabular-nums">{isLoading ? "—" : formatBlockTime(slotTimeMs)}</span>
           </div>
         </div>
 
@@ -66,6 +69,7 @@ export function Footer() {
           <button
             type="button"
             onClick={toggleNetwork}
+            data-tour="network"
             className="network-footer-toggle flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10px] text-muted transition-colors hover:border-white/20 hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 min-[640px]:px-3 min-[640px]:py-1.5 min-[640px]:text-[11px]"
             aria-label={`Rede atual: ${networkLabel}. Clique para alternar.`}
           >

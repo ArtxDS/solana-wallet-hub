@@ -3,6 +3,7 @@ export type SolanaErrorCode =
   | "wallet_rejected"
   | "wallet_not_connected"
   | "insufficient_funds"
+  | "rent_minimum"
   | "blockhash_expired"
   | "confirmation_unknown"
   | "rate_limited"
@@ -30,6 +31,13 @@ export function getSolanaErrorCode(error: unknown): SolanaErrorCode {
     message.includes("wallet is not connected")
   ) {
     return "wallet_not_connected";
+  }
+
+  if (
+    message.includes("insufficientfundsforrent") ||
+    message.includes("insufficient funds for rent")
+  ) {
+    return "rent_minimum";
   }
 
   if (
@@ -81,6 +89,8 @@ export function getSolanaErrorMessage(error: unknown): string {
       return "Wallet is not connected.";
     case "insufficient_funds":
       return "Insufficient funds for the transaction (including fees).";
+    case "rent_minimum":
+      return "An account would be left below the minimum balance the network requires.";
     case "blockhash_expired":
       return "The blockhash expired. Please try the transaction again.";
     case "confirmation_unknown":

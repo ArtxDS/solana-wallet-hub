@@ -4,6 +4,11 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { MascotWithEvents } from "@/features/mascot";
+import {
+  Onboarding,
+  onboardingInitScript,
+  useOnboardingPhase,
+} from "@/features/onboarding";
 import { AppProviders } from "@/providers";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,6 +16,7 @@ import "./globals.css";
 import "./mobile-nav.css";
 import "@artxds/widget-kit/styles";
 import "@/features/assistant/assistant-scene.css";
+import "@/features/onboarding/onboarding.css";
 import "@/features/search-dropover/search-dropover.css";
 import "@/features/wallet/wallet-menu.css";
 
@@ -26,6 +32,12 @@ export function ClientShell({
   const pathname = usePathname();
   const isSearchRoute = pathname === "/search";
   const isChatRoute = pathname === "/chat";
+  const isHomeRoute = pathname === "/" || pathname === "/overview";
+  const onboardingPhase = useOnboardingPhase();
+  const isOnboarding =
+    isHomeRoute &&
+    onboardingPhase !== "unknown" &&
+    onboardingPhase !== "done";
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -50,20 +62,28 @@ export function ClientShell({
 
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      <script
+        dangerouslySetInnerHTML={{
+          __html: themeInitScript + onboardingInitScript,
+        }}
+      />
       <AppProviders>
-        {!isSearchRoute && !isChatMobileRoute && (
-          <Header disableShadow={isSearchMobileRoute} />
-        )}
-        <main className={`w-full overflow-x-clip ${mainClassName}`}>
-          {children}
-        </main>
+        {/* While onboarding is open, nothing behind it can be used. */}
+        <div className="contents" inert={isOnboarding}>
+          {!isSearchRoute && !isChatMobileRoute && (
+            <Header disableShadow={isSearchMobileRoute} />
+          )}
+          <main className={`w-full overflow-x-clip ${mainClassName}`}>
+            {children}
+          </main>
 
-        {!isSearchRoute && !isChatMobileRoute && <Footer />}
-        <MobileBottomNav />
-        {!isSearchRoute && !isChatMobileRoute && (
-          <MascotWithEvents size="fixed" />
-        )}
+          {!isSearchRoute && !isChatMobileRoute && <Footer />}
+          <MobileBottomNav />
+          {!isSearchRoute && !isChatMobileRoute && (
+            <MascotWithEvents size="fixed" />
+          )}
+        </div>
+        {isHomeRoute ? <Onboarding /> : null}
       </AppProviders>
     </>
   );

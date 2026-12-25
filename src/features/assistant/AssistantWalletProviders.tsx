@@ -1,5 +1,6 @@
 "use client";
 
+import { InstallWalletHint } from "@/components/ui/InstallWalletHint";
 import type { WalletName } from "@solana/wallet-adapter-base";
 import type { AssistantWalletOption } from "./lib/useAvailableWallets";
 
@@ -14,8 +15,11 @@ export function AssistantWalletProviders({
 }: AssistantWalletProvidersProps) {
   if (wallets.length === 0) {
     return (
-      <div className="assistant-wallet-empty">
-        Nenhuma carteira Solana detectada neste navegador.
+      <div>
+        <div className="assistant-wallet-empty">
+          Nenhuma carteira Solana detectada neste navegador.
+        </div>
+        <InstallWalletHint />
       </div>
     );
   }

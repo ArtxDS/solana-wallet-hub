@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type MouseEvent } from "react";
-import type { PricePoint } from "@/hooks/useSolPriceHistory";
+import type { PricePoint } from "@/lib/sol-price";
 import { Activity } from "lucide-react";
 import { EmptyHint } from "./DropoverUI";
 

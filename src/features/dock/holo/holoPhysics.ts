@@ -1,6 +1,9 @@
 import { computeHoloLayout } from "./holoLayout";
 import type { HoloItem } from "./types";
 
+// Small on purpose: growing from the center pushes the arrow away from the pointer.
+const HOVER_SCALE = 0.03;
+
 export interface ItemPhysicsState {
   el: HTMLElement | null;
   w: number;
@@ -14,6 +17,8 @@ export interface ItemPhysicsState {
   o: number;
   to: number;
   hov: number;
+  // Drives the idle floating. Stops while the pointer is over the card.
+  floatMs: number;
   px: number;
   py: number;
   activeOffsetX: number;
@@ -37,6 +42,7 @@ export function createItemPhysicsStates(
     o: entrance === "pop" ? 0 : 1,
     to: 1,
     hov: 0,
+    floatMs: 0,
     px: 0,
     py: 0,
     activeOffsetX: 0,
@@ -50,7 +56,7 @@ export type HoloFrameParams = {
   paths: (SVGPathElement | null)[];
   stageWidth: number;
   stageHeight: number;
-  timestamp: number;
+  deltaMs: number;
   reduceMotion: boolean;
   hoverIndex: number;
   mascotWidth: number;
@@ -63,7 +69,7 @@ export function renderHoloFrame({
   paths,
   stageWidth,
   stageHeight,
-  timestamp,
+  deltaMs,
   reduceMotion,
   hoverIndex,
   mascotWidth,
@@ -94,6 +100,7 @@ export function renderHoloFrame({
     t.rz += (g.rz - t.rz) * k;
     t.o += (t.to - t.o) * 0.09;
     t.hov += ((hoverIndex === i ? 1 : 0) - t.hov) * 0.18;
+    if (hoverIndex !== i) t.floatMs += deltaMs;
 
     const isActive = el.dataset.active === "true";
     const hasSpecialFocusOffset = items[i]?.activeOffset === "left-above-mascot";
@@ -111,8 +118,8 @@ export function renderHoloFrame({
     t.activeOffsetX += (targetActiveOffsetX - t.activeOffsetX) * 0.14;
     t.activeOffsetY += (targetActiveOffsetY - t.activeOffsetY) * 0.14;
 
-    const floatX = reduceMotion ? 0 : Math.sin(timestamp * 0.0009 + i * 1.7) * 5;
-    const floatY = reduceMotion ? 0 : Math.sin(timestamp * 0.0012 + i * 2.3) * 7;
+    const floatX = reduceMotion ? 0 : Math.sin(t.floatMs * 0.0009 + i * 1.7) * 5;
+    const floatY = reduceMotion ? 0 : Math.sin(t.floatMs * 0.0012 + i * 2.3) * 7;
     t.px = cx + t.x * t.o + t.activeOffsetX + floatX;
     t.py = cy + t.y * t.o + t.activeOffsetY + floatY;
 
@@ -121,7 +128,7 @@ export function renderHoloFrame({
     t.px = Math.max(halfW, Math.min(maxPx - halfW, t.px));
     t.py = Math.max(halfH, Math.min(maxPy - halfH, t.py));
 
-    const s = t.s * (0.4 + 0.6 * t.o) * (1 + 0.08 * t.hov);
+    const s = t.s * (0.4 + 0.6 * t.o) * (1 + HOVER_SCALE * t.hov);
 
     el.style.transform = `translate3d(${(t.px - t.w / 2).toFixed(1)}px, ${(t.py - t.h / 2).toFixed(1)}px, 0) perspective(800px) rotateY(${t.ry.toFixed(1)}deg) rotateZ(${t.rz.toFixed(1)}deg) scale(${s.toFixed(3)})`;
     el.style.opacity = (t.op * t.o).toFixed(3);

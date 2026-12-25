@@ -27,6 +27,14 @@
   --color-positive: var(--positive);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-strong: #ffffff;
+  --color-on-primary: #ffffff;
+  --color-line: rgba(255, 255, 255, 0.14);
+  --color-line-soft: rgba(255, 255, 255, 0.08);
+  --color-fill-subtle: rgba(255, 255, 255, 0.04);
+  --color-fill-hover: rgba(255, 255, 255, 0.08);
+  --color-fill-button: rgba(255, 255, 255, 0.07);
+  --color-fill-button-hover: rgba(255, 255, 255, 0.12);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --animate-assistente-aura: assistente-aura 3s ease-in-out infinite;
@@ -80,7 +88,7 @@ body {
   background-color: var(--background);
   background-image:
     linear-gradient(rgba(8, 10, 16, 0.75), rgba(8, 10, 16, 0.75)),
-    url("/assets/images/neon_purple_waveforms.png");
+    url("/assets/images/neon_purple_waveforms.webp");
   background-position: center top;
   background-repeat: no-repeat;
   background-size: cover;
@@ -222,7 +230,7 @@ select option {
   background: linear-gradient(90deg, #00c2ff, #9945ff);
 }
 :root {
-  --holo-glass: rgba(17, 21, 29, 0.72);
+  --holo-glass: rgba(15, 18, 26, 0.88);
   --holo-bd: rgba(255, 255, 255, 0.12);
   --holo-line: rgba(160, 110, 255, 0.7);
   --holo-hot: #14F195;
@@ -564,16 +572,6 @@ select option {
   .assistant-scene-panel-wrap[data-variant="page"] .wk-assistant,
   .assistant-scene-panel-wrap[data-variant="page"] .wk-assistant__panel {
     border-radius: 0 !important;
-  }
-}
-
-@media (max-width: 639px) {
-  .network-switcher button:hover,
-  .network-dropdown-trigger:hover,
-  .network-dropdown-menu button:hover {
-    background-color: transparent;
-    color: inherit;
-    border-color: inherit;
   }
 }
 

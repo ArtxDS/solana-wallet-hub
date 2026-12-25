@@ -3,11 +3,13 @@
 import { createMascot } from "@artxds/widget-kit";
 import type { MascotInstance } from "@artxds/widget-kit";
 import type { LookTarget as PackageLookTarget } from "@artxds/widget-kit/core";
+import { isFirstVisit, readStorage, writeStorage } from "@/utils/storage";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -17,7 +19,7 @@ import type { MascotEvent, MascotMood } from "./events";
 import { MESSAGES } from "./messages";
 import { mascotOptions } from "./options";
 import { getMascotInstances } from "./registry";
-import { isFirstVisit, readStorage, safely, writeStorage } from "./safe";
+import { safely } from "./safe";
 
 export type LookTarget = PackageLookTarget;
 
@@ -31,7 +33,6 @@ export type MascotContextValue = {
   lookAt: (target: LookTarget) => void;
   wave: () => void;
   blink: (double?: boolean) => void;
-  lookAtTarget: LookTarget;
   registerWave: (fn: () => void) => () => void;
   registerBlink: (fn: (double?: boolean) => void) => () => void;
 };
@@ -46,7 +47,6 @@ export function MascotProvider({ children }: { children: ReactNode }) {
   const [mood, setMoodState] = useState<MascotMood>("idle");
   const [lastSpeech, setLastSpeech] = useState<string | undefined>(undefined);
   const [muted, setMutedState] = useState(false);
-  const [lookAtTarget, setLookAtTarget] = useState<LookTarget>(null);
 
   const revertTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const moodRequestIdRef = useRef(0);
@@ -199,7 +199,6 @@ export function MascotProvider({ children }: { children: ReactNode }) {
   }, [applyMood]);
 
   const lookAt = useCallback((target: LookTarget) => {
-    setLookAtTarget(target);
     safely(() => instanceRef.current?.lookAt(target));
     for (const visible of getMascotInstances()) {
       safely(() => visible.lookAt(target));
@@ -239,20 +238,34 @@ export function MascotProvider({ children }: { children: ReactNode }) {
     return () => blinkListenersRef.current.delete(fn);
   }, []);
 
-  const value: MascotContextValue = {
-    mood,
-    message: lastSpeech,
-    muted,
-    setMuted,
-    emit,
-    setMood,
-    lookAt,
-    wave,
-    blink,
-    lookAtTarget,
-    registerWave,
-    registerBlink,
-  };
+  const value = useMemo<MascotContextValue>(
+    () => ({
+      mood,
+      message: lastSpeech,
+      muted,
+      setMuted,
+      emit,
+      setMood,
+      lookAt,
+      wave,
+      blink,
+      registerWave,
+      registerBlink,
+    }),
+    [
+      mood,
+      lastSpeech,
+      muted,
+      setMuted,
+      emit,
+      setMood,
+      lookAt,
+      wave,
+      blink,
+      registerWave,
+      registerBlink,
+    ],
+  );
 
   return (
     <MascotContext.Provider value={value}>
@@ -275,7 +288,6 @@ export function useMascotContext() {
       lookAt: () => {},
       wave: () => {},
       blink: () => {},
-      lookAtTarget: null,
       registerWave: () => () => {},
       registerBlink: () => () => {},
     };

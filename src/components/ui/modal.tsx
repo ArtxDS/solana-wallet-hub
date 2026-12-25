@@ -28,14 +28,14 @@ export function Modal({ open, title, description, onClose, children }: ModalProp
 
   return createPortal(
     <div
-      className="app-modal-backdrop fixed inset-0 z-50 flex h-dvh items-center justify-center overflow-y-auto bg-overlay p-4 backdrop-blur-[var(--backdrop-blur)]"
+      className="app-modal-backdrop fixed inset-0 z-50 flex h-dvh items-center justify-center overflow-y-auto bg-background/80 p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
-        className="app-modal-panel w-full max-w-md rounded-[20px] border border-panel-border bg-surface-panel shadow-[var(--panel-shadow)]"
+        className="app-modal-panel w-full max-w-md rounded-[20px] border border-line bg-surface shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"

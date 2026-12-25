@@ -161,8 +161,6 @@ background:
     inset 0 0 10px rgba(13, 184, 120, 0.05),
     inset 0 0 10px rgba(106, 47, 196, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
   transform: none;
   transition: none;
   will-change: auto;
@@ -923,8 +921,6 @@ background:
       transparent 65%
     ),
     rgba(15, 19, 26, 0.97);
-  backdrop-filter: blur(12px) saturate(1.2);
-  -webkit-backdrop-filter: blur(12px) saturate(1.2);
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
 

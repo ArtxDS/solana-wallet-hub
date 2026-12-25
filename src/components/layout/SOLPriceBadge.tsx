@@ -27,6 +27,7 @@ export function SOLPriceBadge() {
 
   return (
     <div
+      data-tour="price"
       className="sol-price-badge flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium transition-colors min-[640px]:px-4 min-[640px]:text-[12px]"
       aria-label={`Preço do SOL: ${formattedPrice}, variação 24h: ${formattedChange ?? "indisponível"}`}
     >

@@ -6,7 +6,8 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import type { PublicKey } from "@solana/web3.js";
 import { useQuery } from "@tanstack/react-query";
 
-const HISTORY_LIMIT = 20;
+// The screens show at most 4, and each one costs a full transaction download.
+const HISTORY_LIMIT = 5;
 
 function getAddressString(
   address: string | PublicKey | null | undefined,

@@ -93,6 +93,7 @@ export const HoloDock = forwardRef<HoloDockHandle, HoloDockProps>(
         </svg>
 
         <div
+          data-tour="assistant"
           className="holo-dock-center absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 z-[5] pointer-events-auto"
           onClick={replayEntrance}
           title="Clique para repetir projeção"
@@ -102,7 +103,7 @@ export const HoloDock = forwardRef<HoloDockHandle, HoloDockProps>(
 
         {items.map((item, idx) => {
           const isButton = !item.href || item.disabled;
-          const commonClasses = `holo-item absolute left-0 top-0 z-10 flex items-center gap-2.5 sm:gap-3 p-2.5 pr-3.5 sm:p-3 sm:pr-4 rounded-[22px] text-left transition-[border-color,box-shadow] duration-200 outline-none backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)] ${
+          const commonClasses = `holo-item absolute left-0 top-0 z-10 flex items-center gap-2.5 sm:gap-3 p-2.5 pr-3.5 sm:p-3 sm:pr-4 rounded-[22px] text-left transition-[border-color,box-shadow] duration-200 outline-none ${
             item.disabled ? "dim opacity-70 cursor-not-allowed" : "cursor-pointer"
           }`;
 
@@ -125,7 +126,7 @@ export const HoloDock = forwardRef<HoloDockHandle, HoloDockProps>(
                 role="button"
                 tabIndex={item.onArrowClick ? 0 : -1}
                 aria-label={`Ação direta: ${item.title}`}
-                className="holo-arrow hidden sm:grid flex-none w-[26px] h-[26px] rounded-full place-items-center text-[13px] text-muted/70 transition-transform group-hover:translate-x-0.5 hover:scale-110 active:scale-95"
+                className="holo-arrow relative hidden before:absolute before:-inset-2.5 before:content-[''] sm:grid flex-none w-[26px] h-[26px] rounded-full place-items-center text-[13px] text-muted/70 transition-transform group-hover:translate-x-0.5 hover:scale-110 active:scale-95"
                 onClick={(e) => {
                   if (item.onArrowClick) {
                     e.stopPropagation();
@@ -161,6 +162,7 @@ export const HoloDock = forwardRef<HoloDockHandle, HoloDockProps>(
                 }}
                 className={commonClasses}
                 data-mood={item.mood || "happy"}
+                data-tour={item.id}
                 onMouseEnter={() => handleItemEnter(idx)}
                 onMouseLeave={handleItemLeave}
                 onFocus={() => handleItemEnter(idx)}
@@ -181,6 +183,7 @@ export const HoloDock = forwardRef<HoloDockHandle, HoloDockProps>(
               className={commonClasses}
               aria-disabled={item.disabled ? "true" : undefined}
               data-mood={item.mood || (item.disabled ? "confused" : "happy")}
+              data-tour={item.id}
               onClick={item.disabled ? undefined : item.onSelect}
               onMouseEnter={() => handleItemEnter(idx)}
               onMouseLeave={handleItemLeave}

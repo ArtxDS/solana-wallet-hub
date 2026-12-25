@@ -115,6 +115,7 @@ export function SearchCommandDropover({
       )}
     >
       <form
+        data-tour={isHeader ? "search" : undefined}
         className={formClassName}
         role="search"
         onSubmit={handleSubmit}

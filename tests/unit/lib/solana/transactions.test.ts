@@ -138,7 +138,9 @@ describe("executeSolTransfer", () => {
     const connection = createConnectionMock();
     (
       connection as unknown as { simulateTransaction: ReturnType<typeof vi.fn> }
-    ).simulateTransaction.mockResolvedValue({ value: { err: new Error("boom") } });
+    ).simulateTransaction.mockResolvedValue({
+      value: { err: { InsufficientFundsForRent: { account_index: 1 } } },
+    });
     const sendTransaction = vi.fn().mockResolvedValue("signature");
 
     await expect(
@@ -149,7 +151,7 @@ describe("executeSolTransfer", () => {
         1_000_000,
         sendTransaction,
       ),
-    ).rejects.toThrow("A simulação da transação falhou.");
+    ).rejects.toThrow("InsufficientFundsForRent");
 
     expect(sendTransaction).not.toHaveBeenCalled();
   });

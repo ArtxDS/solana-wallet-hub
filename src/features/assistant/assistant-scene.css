@@ -161,20 +161,20 @@
 .assistant-scene-panel-wrap[data-side="left"] {
   left: calc(50% - 136px - var(--assistant-scene-panel-width) - 12px);
   transform-origin: center right;
-  animation: assistantPanelSlideInLeft 420ms cubic-bezier(0.22, 1, 0.36, 1)
+  animation: assistantPanelSlideInLeft 200ms cubic-bezier(0.22, 1, 0.36, 1)
     both;
 }
 
 .assistant-scene-panel-wrap[data-side="right"] {
   right: calc(50% - 136px - var(--assistant-scene-panel-width) - 12px);
   transform-origin: center left;
-  animation: assistantPanelSlideInRight 420ms cubic-bezier(0.22, 1, 0.36, 1)
+  animation: assistantPanelSlideInRight 200ms cubic-bezier(0.22, 1, 0.36, 1)
     both;
 }
 
 .assistant-scene-panel-wrap[data-closing="true"] {
   pointer-events: none;
-  animation: assistantPanelExitRight 260ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: assistantPanelExitRight 140ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .assistant-scene-panel-wrap[data-closing="true"][data-side="left"] {
@@ -200,30 +200,26 @@
 @keyframes assistantPanelSlideInLeft {
   from {
     opacity: 0;
-    translate: 28px calc(-50% + 10px);
-    scale: 0.965;
-    filter: blur(6px);
+    translate: 14px -50%;
+    scale: 0.985;
   }
   to {
     opacity: 1;
     translate: 0 -50%;
     scale: 1;
-    filter: blur(0);
   }
 }
 
 @keyframes assistantPanelSlideInRight {
   from {
     opacity: 0;
-    translate: -28px calc(-50% + 10px);
-    scale: 0.965;
-    filter: blur(6px);
+    translate: -14px -50%;
+    scale: 0.985;
   }
   to {
     opacity: 1;
     translate: 0 -50%;
     scale: 1;
-    filter: blur(0);
   }
 }
 
@@ -244,8 +240,6 @@
   background:
     linear-gradient(rgba(10, 12, 20, 0.94), rgba(10, 12, 20, 0.94)) padding-box,
     linear-gradient(135deg, #6a2fc4 0%, #8a45cc 35%, #00b878 70%, #0fc472 100%) border-box;
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
   border-radius: 20px;
   box-shadow:
     0 0 0 1px rgba(20, 241, 149, 0.1),
@@ -798,7 +792,7 @@
     transform-origin: bottom center !important;
     translate: 0 0 !important;
     scale: 1 !important;
-    animation: assistantBottomSheetIn 300ms cubic-bezier(0.16, 1, 0.3, 1)
+    animation: assistantBottomSheetIn 220ms cubic-bezier(0.16, 1, 0.3, 1)
       both !important;
     z-index: 60 !important;
   }
@@ -841,7 +835,7 @@
   }
 
   .assistant-scene-panel-wrap[data-closing="true"] {
-    animation: assistantBottomSheetOut 240ms ease-in both !important;
+    animation: assistantBottomSheetOut 140ms ease-in both !important;
   }
 
   @keyframes assistantBottomSheetOut {

@@ -1,7 +1,8 @@
 "use client";
 
-import { SearchCommandDropover } from "@/features/search-dropover";
 import { SOLPriceBadge } from "@/components/layout/SOLPriceBadge";
+import { GuideButton } from "@/features/onboarding";
+import { SearchCommandDropover } from "@/features/search-dropover";
 import { WalletMenuDropover } from "@/features/wallet/WalletMenuDropover";
 import { useEffect, useState } from "react";
 
@@ -33,6 +34,7 @@ export function Header({
       <div className="mx-auto flex h-16 w-full max-w-310 items-center justify-between px-4 min-[640px]:h-19 min-[640px]:px-5 lg:px-8">
         <div className="flex items-center gap-2.5 min-[640px]:gap-3">
           <SOLPriceBadge />
+          <GuideButton />
         </div>
 
         <div className="flex shrink-0 items-center gap-2 min-[640px]:gap-3 justify-end min-[640px]:min-w-[380px]">

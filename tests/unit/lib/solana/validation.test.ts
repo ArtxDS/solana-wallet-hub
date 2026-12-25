@@ -67,6 +67,29 @@ describe("Validation utilities", () => {
       ).toBe("invalid_amount");
     });
 
+    it("flags an amount smaller than the smallest unit", () => {
+      expect(
+        validateSolTransfer({
+          to: toAddress,
+          amountSol: 0.0000000001,
+          fromAddress,
+        }),
+      ).toBe("invalid_amount");
+    });
+
+    it("counts the network fee when the balance is known", () => {
+      const send = (amountSol: number) =>
+        validateSolTransfer({
+          to: toAddress,
+          amountSol,
+          fromAddress,
+          balanceSol: 1,
+        });
+
+      expect(send(0.999995)).toBeNull();
+      expect(send(0.999996)).toBe("insufficient_balance");
+    });
+
     it("ignores surrounding spaces on the destination", () => {
       expect(
         validateSolTransfer({ to: ` ${toAddress} `, amountSol: 1, fromAddress }),

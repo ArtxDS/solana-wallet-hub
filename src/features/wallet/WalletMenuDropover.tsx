@@ -1,6 +1,5 @@
 "use client";
 
-import { useAssistantLauncher } from "@/features/assistant";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useSolanaBalance } from "@/hooks/useSolanaBalance";
 import { ClientPortal } from "@/providers/ClientPortal";
@@ -8,7 +7,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useToast } from "@artxds/widget-kit";
 import { AnimatePresence, motion } from "framer-motion";
 import { Wallet } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -16,6 +15,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { SendSolModal } from "./SendSolModal";
 import { WalletIdentityPass } from "./WalletIdentityPass";
 import { WalletIdentityAside } from "./WalletIdentityAside";
 
@@ -34,18 +34,16 @@ export function WalletMenuDropover() {
   } = useWallet();
   const { balance, isLoading: isBalanceLoading } = useSolanaBalance();
   const { showToast } = useToast();
-  const { openAssistant } = useAssistantLauncher();
-  const pathname = usePathname();
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [panelPosition, setPanelPosition] = useState<PanelPosition | null>(
     null,
   );
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const pendingSendRef = useRef(false);
 
   useEffect(() => {
     const mql = window.matchMedia("(max-width: 1023px)");
@@ -113,19 +111,8 @@ export function WalletMenuDropover() {
 
   const handleSend = useCallback(() => {
     setOpen(false);
-    if (pathname === "/") {
-      openAssistant("send");
-      return;
-    }
-    pendingSendRef.current = true;
-    router.push("/");
-  }, [openAssistant, pathname, router]);
-
-  useEffect(() => {
-    if (pathname !== "/" || !pendingSendRef.current) return;
-    pendingSendRef.current = false;
-    openAssistant("send");
-  }, [openAssistant, pathname]);
+    setSendOpen(true);
+  }, []);
 
   const handleDisconnect = useCallback(async () => {
     try {
@@ -187,6 +174,7 @@ export function WalletMenuDropover() {
       <button
         ref={triggerRef}
         type="button"
+        data-tour={connected ? "wallet" : undefined}
         onClick={handleTriggerClick}
         aria-haspopup={connected ? "dialog" : undefined}
         aria-expanded={connected ? isOpen : undefined}
@@ -244,7 +232,7 @@ export function WalletMenuDropover() {
                   transformOrigin: "top right",
                 } as CSSProperties
               }
-              initial={{ opacity: 0, y: -16, scale: 0.955 }}
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{
                 opacity: 0,
@@ -252,7 +240,7 @@ export function WalletMenuDropover() {
                 scale: 0.975,
                 transition: { duration: 0.13, ease: "easeIn" },
               }}
-              transition={{ type: "spring", stiffness: 430, damping: 30, mass: 0.82 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             >
               <WalletIdentityPass
                 walletName={walletName}
@@ -269,6 +257,8 @@ export function WalletMenuDropover() {
         </AnimatePresence>
         )}
       </ClientPortal>
+
+      <SendSolModal open={sendOpen} onClose={() => setSendOpen(false)} />
     </div>
   );
 }

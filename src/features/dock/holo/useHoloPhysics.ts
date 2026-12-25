@@ -90,6 +90,7 @@ export function useHoloPhysics({
   useEffect(() => {
     let rafId: number;
     let lineOp = 0;
+    let lastTimestamp: number | null = null;
     const motionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     );
@@ -100,6 +101,10 @@ export function useHoloPhysics({
     motionQuery.addEventListener("change", handleMotionPreference);
 
     const frame = (timestamp: number) => {
+      // Capped so the cards do not jump after the tab was in the background.
+      const deltaMs = Math.min(timestamp - (lastTimestamp ?? timestamp), 50);
+      lastTimestamp = timestamp;
+
       const stage = stageRef.current;
       if (!stage) {
         rafId = requestAnimationFrame(frame);
@@ -129,7 +134,7 @@ export function useHoloPhysics({
         paths: pathRefs.current,
         stageWidth: W,
         stageHeight: effectiveHeight,
-        timestamp,
+        deltaMs,
         reduceMotion,
         hoverIndex: hoverIndexRef.current,
         mascotWidth: mascotWidthRef.current,

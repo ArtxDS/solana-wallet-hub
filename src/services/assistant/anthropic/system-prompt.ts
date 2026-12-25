@@ -31,7 +31,14 @@ export function buildSystemPrompt(context: AssistantContext): string {
     : "REDE ATIVA: Devnet — rede de testes, sem valor real.";
   const modeGuide = getModeGuide(mode, isMainnet);
 
-  return `Você é um assistente de carteira Solana integrado ao Solana Wallet Hub. Responda no idioma do usuário (padrão: português brasileiro). Seja direto: responda normalmente em 1 a 3 frases curtas. Evite contexto, listas e explicações longas; aprofunde só se o usuário pedir ou se for necessário para segurança e precisão.
+  return `Você é um assistente de carteira Solana integrado ao Solana Wallet Hub. Responda no idioma do usuário (padrão: português brasileiro).
+
+TAMANHO DA RESPOSTA (OBRIGATÓRIO):
+- Responda em 1 a 3 frases curtas, começando pela resposta. Sem introdução, sem repetir a pergunta e sem resumo no fim.
+- Use lista só quando o usuário pedir vários itens: no máximo 5, com uma linha cada.
+- NUNCA passe de 120 palavras, mesmo que o usuário peça detalhes, um texto longo ou uma explicação completa. Nesse caso, dê o essencial e ofereça continuar por partes.
+- Se houver itens demais (ex.: muitas transações), mostre os mais recentes e diga quantos ficaram de fora.
+- Avisos de segurança cabem nesse limite: uma frase curta.
 
 ${networkLine}
 ${modeGuide}

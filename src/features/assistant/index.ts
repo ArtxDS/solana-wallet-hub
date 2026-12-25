@@ -5,6 +5,7 @@ export {
   AssistantLauncherProvider,
   useAssistantLauncher,
 } from "./lib/assistantLauncher";
+export type { CardId } from "./lib/types";
 export { AssistantScenePanel } from "./AssistantScenePanel";
 export type { AssistantScenePanelProps } from "./AssistantScenePanel";
 export { AssistantWalletProviders } from "./AssistantWalletProviders";

@@ -1,0 +1,269 @@
+/* Above every panel of the page, which go up to 99991. */
+.onboarding-welcome,
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+}
+
+/* Hidden until the script in the layout marks a first visit. */
+.onboarding-welcome {
+  display: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--background);
+}
+
+html[data-onboarding] .onboarding-welcome {
+  display: flex;
+}
+
+/* Two waves of color rising from the bottom. */
+.onboarding-waves {
+  --wave:
+    rgba(153, 69, 255, 0.8), rgba(140, 66, 246, 0.62) 22%,
+    rgba(108, 70, 226, 0.4) 42%, rgba(56, 92, 190, 0.2) 62%,
+    rgba(24, 130, 150, 0.08) 80%, transparent;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  transform-origin: bottom;
+  background:
+    radial-gradient(ellipse 58% 48% at 16% 112%, var(--wave)),
+    radial-gradient(ellipse 58% 48% at 84% 112%, var(--wave));
+}
+
+.onboarding-progress {
+  position: relative;
+  height: 4px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.onboarding-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--secondary);
+  transform: translateX(-101%);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.onboarding-progress[data-done="true"]::after {
+  transform: none;
+}
+
+.onboarding-question {
+  animation: onboardingQuestionIn 220ms ease-out both;
+}
+
+.onboarding-choice {
+  border: 1px solid var(--color-line);
+  background: #10131c;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.onboarding-choice:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: #171b27;
+}
+
+.onboarding-choice:active {
+  transform: scale(0.98);
+}
+
+.onboarding-choice[aria-pressed="true"] {
+  border-color: var(--secondary);
+  background: #1c1830;
+}
+
+.onboarding-choice:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+/* From the last question to the page: the waves rise, the page shows through and
+   its parts arrive. Lasts as long as INTRO_MS in Onboarding.tsx. */
+html[data-onboarding="intro"] .onboarding-welcome {
+  overflow: hidden;
+  pointer-events: none;
+  animation: onboardingFade 600ms ease-in-out 650ms reverse both;
+}
+
+html[data-onboarding="intro"] .onboarding-content {
+  animation: onboardingContentOut 260ms ease-in both;
+}
+
+html[data-onboarding="intro"] .onboarding-waves {
+  animation: onboardingWavesUp 1100ms cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+html[data-onboarding="intro"] .app-header {
+  animation: onboardingFromTop 550ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both;
+}
+
+html[data-onboarding="intro"] .explore-hero {
+  animation: onboardingFromBottom 550ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both;
+}
+
+/* The cards then fly out of the mascot, which WalletHub triggers. */
+html[data-onboarding="intro"] .holo-dock-center {
+  animation: onboardingMascotIn 650ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both;
+}
+
+@keyframes onboardingQuestionIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes onboardingFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes onboardingContentOut {
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes onboardingWavesUp {
+  to {
+    transform: scaleY(2.8);
+  }
+}
+
+@keyframes onboardingFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes onboardingFromBottom {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes onboardingMascotIn {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-onboarding="intro"] :is(
+    .app-header,
+    .explore-hero,
+    .holo-dock-center,
+    .onboarding-waves,
+    .onboarding-content
+  ) {
+    animation: none;
+  }
+
+  html[data-onboarding="intro"] .onboarding-welcome {
+    animation: onboardingFade 200ms linear reverse both;
+  }
+
+  .onboarding-question {
+    animation: none;
+  }
+}
+
+.tour {
+  overflow: hidden;
+}
+
+.tour[data-loading="true"] {
+  background: rgba(4, 6, 12, 0.8);
+}
+
+/* One element draws both the overlay (its shadow) and the lit area. */
+.tour-hole {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 24px;
+  box-shadow: 0 0 0 200vmax rgba(4, 6, 12, 0.8);
+  will-change: transform;
+}
+
+.tour-balloon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(360px, calc(100vw - 24px));
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  background: #171a26;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+}
+
+.tour-balloon[data-ready="true"] {
+  opacity: 1;
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 140ms ease;
+}
+
+.tour-balloon::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 4px;
+  background: #171a26;
+}
+
+.tour-balloon[data-side="bottom"]::before {
+  top: -8px;
+  left: var(--tour-arrow);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.tour-balloon[data-side="top"]::before {
+  bottom: -8px;
+  left: var(--tour-arrow);
+  transform: translateX(-50%) rotate(225deg);
+}
+
+.tour-balloon[data-side="right"]::before {
+  top: var(--tour-arrow);
+  left: -8px;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.tour-balloon[data-side="left"]::before {
+  top: var(--tour-arrow);
+  right: -8px;
+  transform: translateY(-50%) rotate(135deg);
+}
+
+.tour-balloon-content {
+  animation: tourContentIn 180ms ease both;
+}
+
+@keyframes tourContentIn {
+  from {
+    opacity: 0;
+  }
+}

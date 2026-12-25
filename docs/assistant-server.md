@@ -17,4 +17,6 @@ Security notes: Assistant request rate limiting is skipped when its Redis creden
 
 RPC access: `src/services/solana/rpc-url.ts` is the only place that reads the provider URL (`SOLANA_RPC_URL`, `SOLANA_DEVNET_RPC_URL`). The browser goes through `POST /api/rpc/[network]`, which accepts only the methods listed in `src/services/solana/rpc-proxy.ts`; add a method there before using it in client code. The proxy has no WebSocket, so client code polls instead of subscribing.
 
+SOL price: the browser reads `GET /api/price` and `GET /api/price/history?period=1D|7D|30D|1A`, never the providers. `src/services/market/sol-price.ts` asks Jupiter first and CoinGecko second, and `src/services/stale-cache.ts` keeps the answer in memory: one provider call per minute for the price and per five minutes for each history period, with the last known value served while the providers fail (10 minutes and 6 hours at most).
+
 Useful validation commands from the repository root: `yarn test:unit`, `yarn test:integration`, `yarn test:components`, `yarn lint`, `yarn tsc --noEmit`, and `yarn build`. The assistant tests live in `tests/unit/services/assistant` and `tests/integration/api/assistant.route.test.ts`.

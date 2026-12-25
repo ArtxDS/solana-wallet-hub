@@ -61,6 +61,7 @@ export function MobileBottomNav() {
     <nav
       className={`pointer-events-none fixed bottom-[calc(0.5rem+env(safe-area-inset-bottom))] left-1/2 z-[60] h-[76px] w-[min(100%-1rem,360px)] -translate-x-1/2 transition-opacity duration-150 min-[640px]:hidden ${keyboardOpen ? "opacity-0" : "opacity-100"}`}
       aria-label="Navegação mobile"
+      data-tour="nav"
     >
       <svg
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[76px] w-full drop-shadow-[0_12px_32px_rgba(0,0,0,0.85)]"

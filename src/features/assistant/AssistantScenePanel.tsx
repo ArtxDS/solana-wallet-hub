@@ -7,7 +7,7 @@ import type {
 } from "@artxds/widget-kit/assistant";
 import type { MascotMood } from "@/features/mascot";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AssistantScenePanelBody } from "./AssistantScenePanelBody";
 import { AssistantWalletAuthProvider } from "./AssistantWalletAuthContext";
@@ -64,7 +64,6 @@ export function AssistantScenePanel({
   const side = CARD_SIDE_MAP[activeCardId];
   const mode = CARD_MODE_MAP[activeCardId] ?? "balance";
   const title = MODE_TITLE[mode];
-  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   const [pendingAction, setPendingAction] = useState<AssistantActionEvent | null>(
     null,
   );
@@ -75,12 +74,6 @@ export function AssistantScenePanel({
     () => walletAuthState?.signNow ?? (async () => null),
     [walletAuthState?.signNow],
   );
-
-  useEffect(() => {
-    if (variant === "page") return;
-    const frame = window.requestAnimationFrame(() => setPortalRoot(document.body));
-    return () => window.cancelAnimationFrame(frame);
-  }, [variant]);
 
   const initialMessages = useMemo(
     () => buildInitialMessages({ mode, isMainnet, address, activeCardId }),
@@ -203,7 +196,6 @@ export function AssistantScenePanel({
   );
 
   if (variant === "page") return panel;
-  if (!portalRoot) return null;
-
-  return createPortal(panel, portalRoot);
+  // The overlay only opens from a click, so there is always a document here.
+  return createPortal(panel, document.body);
 }

@@ -198,7 +198,7 @@ export function OverviewVariant() {
             <span className="sd-metric-icon">
               <Coins size={14} aria-hidden="true" />
             </span>
-            <span className="sd-metric-label">Taxa média</span>
+            <span className="sd-metric-label">Taxa mínima</span>
             <strong>
               {metrics.isLoading ? (
                 <SkeletonBlock className="h-[14px] w-16" />

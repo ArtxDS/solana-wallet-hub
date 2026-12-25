@@ -10,7 +10,7 @@ export function createHoloItems(
   activeWallet: WalletLike,
   isMainnet: boolean,
   openWalletConnect: () => void,
-  openSendSheet: () => void,
+  openSendModal: () => void,
 ): HoloItem[] {
   return [
     {
@@ -20,7 +20,7 @@ export function createHoloItems(
         ? activeWallet.balance
         : "Conectar carteira",
       icon: <Image src="/icons/solana/analytics.svg" alt="" width={22} height={22} />,
-      onSelect: activeWallet.isConnected ? openSendSheet : openWalletConnect,
+      onSelect: activeWallet.isConnected ? openSendModal : openWalletConnect,
       mood: "happy",
     },
     {
@@ -28,7 +28,7 @@ export function createHoloItems(
       title: "Enviar SOL",
       subtitle: activeWallet.isConnected ? "Transfira para outra carteira" : "Conecte a carteira",
       icon: <Image src="/icons/solana/sol-transfers.svg" alt="" width={22} height={22} />,
-      onSelect: activeWallet.isConnected ? openSendSheet : openWalletConnect,
+      onSelect: activeWallet.isConnected ? openSendModal : openWalletConnect,
       mood: activeWallet.isConnected ? "happy" : "confused",
     },
     {

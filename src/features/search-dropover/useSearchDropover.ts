@@ -15,8 +15,8 @@ import {
 import { detectDropoverVariant } from "./detection";
 import type { DropoverVariant } from "./types";
 
-const TYPE_DELAY_MS = 400;
-const SUBMIT_DELAY_MS = 200;
+const TYPE_DELAY_MS = 250;
+const SUBMIT_DELAY_MS = 0;
 
 export const OPEN_SEARCH_EVENT = "solana-wallet:open-search";
 export const SEARCH_STATE_EVENT = "solana-wallet:search-state";
@@ -104,7 +104,7 @@ export function useSearchDropover() {
             }
           })();
           resolveTimerRef.current = null;
-        }, Math.max(delay, TYPE_DELAY_MS));
+        }, delay);
         return;
       }
 

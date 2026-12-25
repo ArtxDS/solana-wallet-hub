@@ -7,7 +7,6 @@ import {
   type HoloItem,
 } from "@/features/dock/holo";
 import { type MascotMood } from "@/features/mascot";
-import { MessageCircle } from "lucide-react";
 import { AssistantScenePanel } from "./AssistantScenePanel";
 import {
   ASSISTANT_STATE_EVENT,
@@ -21,6 +20,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -40,7 +40,6 @@ export type AssistantSceneProps = {
   transferNotifierRef?: React.RefObject<((message: string) => void) | null>;
   setMood?: (mood: MascotMood | null) => void;
   lookAt?: (el: HTMLElement | null) => void;
-  onAssistantAction?: () => void;
 };
 
 export interface AssistantSceneHandle {
@@ -48,6 +47,8 @@ export interface AssistantSceneHandle {
 }
 
 const ASSISTANT_CARD_IDS: CardId[] = ["balance", "send", "faucet"];
+// Matches the exit animations in assistant-scene.css.
+const PANEL_CLOSE_MS = 140;
 
 export const AssistantScene = forwardRef<AssistantSceneHandle, AssistantSceneProps>(
   function AssistantScene(
@@ -65,7 +66,6 @@ export const AssistantScene = forwardRef<AssistantSceneHandle, AssistantScenePro
       transferNotifierRef,
       setMood,
       lookAt,
-      onAssistantAction,
     },
     ref,
   ) {
@@ -104,7 +104,7 @@ export const AssistantScene = forwardRef<AssistantSceneHandle, AssistantScenePro
         setActiveCardId(null);
         setIsPanelClosing(false);
         closeTimerRef.current = null;
-      }, 260);
+      }, PANEL_CLOSE_MS);
     }, [activeCardId, setMood]);
 
     useEffect(
@@ -164,39 +164,44 @@ export const AssistantScene = forwardRef<AssistantSceneHandle, AssistantScenePro
       [activeCardId, onHoverChange],
     );
 
-    const assistantItems: HoloItem[] = items.map((item) => {
-      const isCardId = (id: string): id is CardId =>
-        ASSISTANT_CARD_IDS.includes(id as CardId);
-      const originalAction = item.onSelect;
+    // Stable between renders: a new list restarts the animation loop of the cards.
+    const assistantItems = useMemo<HoloItem[]>(
+      () =>
+        items.map((item) => {
+          const isCardId = (id: string): id is CardId =>
+            ASSISTANT_CARD_IDS.includes(id as CardId);
+          const originalAction = item.onSelect;
 
-      return {
-        ...item,
-        onSelect: () => {
-          if (!isCardId(item.id)) {
-            originalAction?.();
-            return;
-          }
-          if (isMobile) {
-            router.push(`/chat?card=${item.id}`);
-            return;
-          }
-          if (activeCardId === item.id) {
-            closePanel();
-          } else {
-            if (closeTimerRef.current !== null) {
-              window.clearTimeout(closeTimerRef.current);
-              closeTimerRef.current = null;
-              setIsPanelClosing(false);
-            }
-            setActiveCardId(item.id);
-            setMood?.("happy");
-          }
-        },
-        onArrowClick: originalAction,
-        activeOffset: item.id === "send" ? "left-above-mascot" : undefined,
-        offsetY: item.id === "send" ? -48 : undefined,
-      } as HoloItem;
-    });
+          return {
+            ...item,
+            onSelect: () => {
+              if (!isCardId(item.id)) {
+                originalAction?.();
+                return;
+              }
+              if (isMobile) {
+                router.push(`/chat?card=${item.id}`);
+                return;
+              }
+              if (activeCardId === item.id) {
+                closePanel();
+              } else {
+                if (closeTimerRef.current !== null) {
+                  window.clearTimeout(closeTimerRef.current);
+                  closeTimerRef.current = null;
+                  setIsPanelClosing(false);
+                }
+                setActiveCardId(item.id);
+                setMood?.("happy");
+              }
+            },
+            onArrowClick: originalAction,
+            activeOffset: item.id === "send" ? "left-above-mascot" : undefined,
+            offsetY: item.id === "send" ? -48 : undefined,
+          } as HoloItem;
+        }),
+      [activeCardId, closePanel, isMobile, items, router, setMood],
+    );
 
     const handleAction = useCallback(
       (event: AssistantActionEvent) => {
@@ -244,35 +249,6 @@ export const AssistantScene = forwardRef<AssistantSceneHandle, AssistantScenePro
         >
           {children}
         </HoloDock>
-
-        {false ? (
-          <button
-            type="button"
-            onClick={onAssistantAction}
-            aria-label="Perguntar ao SolBot IA"
-            className="absolute bottom-6 right-1 z-20 flex max-w-[47vw] items-center gap-2.5 rounded-2xl border border-[#14F195]/30 bg-[#080a10]/70 p-2.5 pr-3 text-left shadow-[0_12px_28px_-12px_rgba(0,0,0,0.7)] backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)] transition-transform active:scale-95 min-[640px]:hidden"
-          >
-            <span className="grid h-8 w-8 flex-none place-items-center rounded-xl border border-[#14F195]/30 bg-[#14F195]/15 text-[#14F195]">
-              <MessageCircle size={15} strokeWidth={2.3} aria-hidden="true" />
-            </span>
-            <span className="flex min-w-0 flex-col">
-              <span className="flex items-center gap-1">
-                <span className="truncate text-[10px] font-semibold text-white/85">
-                  SolBot IA
-                </span>
-                <span className="rounded bg-[#9945FF]/15 px-1 text-[8px] font-bold text-[#c28bff]">
-                  Voz
-                </span>
-              </span>
-              <span className="truncate text-xs font-bold tracking-tight text-white">
-                Perguntar
-              </span>
-              <span className="truncate text-[9px] font-medium text-[#14F195]">
-                Pronto para ajudar
-              </span>
-            </span>
-          </button>
-        ) : null}
 
         {activeCardId && (
           <AssistantScenePanel

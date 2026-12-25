@@ -123,7 +123,9 @@ export async function executeSolTransfer(
 
   const simulation = await connection.simulateTransaction(transaction);
   if (simulation.value.err) {
-    throw new Error('A simulação da transação falhou.');
+    throw new Error(
+      `A simulação da transação falhou. ${JSON.stringify(simulation.value.err)}`,
+    );
   }
 
   onBeforeSign?.();

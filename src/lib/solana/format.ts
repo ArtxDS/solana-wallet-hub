@@ -28,7 +28,10 @@ export function parseSolAmount(value: string): number | null {
     .replace(/\s*SOL\s*$/i, "")
     .replace(/\s/g, "");
 
-  if (!normalizedValue) return null;
+  // Rejects "1,234.56" and "1e5": guessing wrong here would send the wrong amount.
+  if (!/^(\d*\.?\d+|\d+\.|\d{1,3}(\.\d{3})*,\d*|\d*,\d*)$/.test(normalizedValue)) {
+    return null;
+  }
 
   const normalized = normalizedValue.includes(",")
     ? normalizedValue.replace(/\./g, "").replace(",", ".")

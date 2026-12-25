@@ -40,6 +40,15 @@ describe("Solana error handling", () => {
     );
   });
 
+  it("explains the minimum balance when an amount is too small for a new account", () => {
+    const error = new Error(
+      'A simulação da transação falhou. {"InsufficientFundsForRent":{"account_index":1}}',
+    );
+    expect(getSolanaErrorUserMessage(error)).toBe(
+      "A rede exige que cada conta fique zerada ou com pelo menos 0,0009 SOL. Ajuste o valor.",
+    );
+  });
+
   it("recognizes a transaction that expired before confirmation", () => {
     const error = new Error("Signature abc has expired: block height exceeded.");
     expect(getSolanaErrorUserMessage(error)).toBe(

@@ -6,6 +6,7 @@ import {
   MascotWithEvents,
 } from "@/features/mascot";
 import { WalletConnectModal } from "@/features/wallet/WalletConnectModal";
+import { SendSolModal } from "./SendSolModal";
 import { WalletHubHero } from "./WalletHubHero";
 import { useWalletHubActions } from "./useWalletHubActions";
 import { ASSISTANT_STATE_EVENT } from "@/features/assistant";
@@ -26,6 +27,8 @@ export function WalletHub() {
     setMood,
     isWalletConnectModalOpen,
     setIsWalletConnectModalOpen,
+    isSendModalOpen,
+    setIsSendModalOpen,
     openBalanceAssistant,
     requestAirdrop,
     confirmAssistantTransfer,
@@ -75,7 +78,6 @@ export function WalletHub() {
           }}
           onAirdropAction={requestAirdrop}
           onTransferConfirm={confirmAssistantTransfer}
-          onAssistantAction={openBalanceAssistant}
         >
           <MascotWithEvents size="inline" />
         </AssistantScene>
@@ -86,6 +88,10 @@ export function WalletHub() {
       <WalletConnectModal
         open={isWalletConnectModalOpen}
         onClose={() => setIsWalletConnectModalOpen(false)}
+      />
+      <SendSolModal
+        open={isSendModalOpen}
+        onClose={() => setIsSendModalOpen(false)}
       />
     </div>
   );

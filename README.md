@@ -9,6 +9,7 @@ Web application to connect a Solana wallet, track balance and transaction histor
 - SOL balance for the connected wallet
 - Transaction history
 - Network switching between Devnet and Mainnet
+- First-visit questions (experience, network and first goal), with a guided tour of each area for beginners
 - Built-in Devnet SOL faucet (`POST /api/faucet`), with a wallet signature, an 8h cooldown per address, a limit of 3 requests per hour per IP, and 0.08 SOL sent per request
 
 ## Stack

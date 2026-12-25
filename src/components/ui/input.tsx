@@ -39,5 +39,3 @@ export function Input({
     </div>
   );
 }
-
-export type { InputProps };

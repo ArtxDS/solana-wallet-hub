@@ -1,4 +1,5 @@
-const BASE_FEE_LAMPORTS = 5000;
+// What the network charges per signature. A SOL transfer has a single one.
+export const BASE_FEE_LAMPORTS = 5000;
 const DEFAULT_COMPUTE_UNITS = 200_000;
 const MICRO_LAMPORTS_PER_LAMPORT = 1_000_000;
 
