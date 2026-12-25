@@ -22,12 +22,12 @@ Web application to connect a Solana wallet, track balance and transaction histor
 
 ## Setup
 
-Copy `.env.example` to `.env.local`, fill in the variables, then run `npm install` and `npm run dev`.
+Copy `.env.example` to `.env.local`, fill in the variables, then run `yarn install` and `yarn dev`.
 
 ## Documentation
 
 - [docs/assistant-server.md](./docs/assistant-server.md) — assistant server architecture and security limits
-- [docs/search-dropover-design-system.md](./docs/search-dropover-design-system.md) — search dropover specification
+- [docs/design-system.md](./docs/design-system.md) — colors, typography and visual rules
 - [tests/README.md](./tests/README.md) — test layout, conventions and support modules
 
 ## Tests
@@ -40,12 +40,11 @@ The suite lives in `tests/` and is split by test level:
 - `tests/support` — shared setup, mocks, fixtures and factories
 
 ```bash
-npm test                  # runs every project
-npm run test:unit
-npm run test:integration
-npm run test:components
-npm run test:watch
+yarn test                 # runs every project
+yarn test:unit
+yarn test:integration
+yarn test:components
+yarn test:watch
 ```
 
 Aliases available in tests: `@/` for `src/`, `@app/` for `app/` and `@tests/` for `tests/`.
-
