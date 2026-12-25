@@ -8,5 +8,6 @@ export {
 export { AssistantScenePanel } from "./AssistantScenePanel";
 export type { AssistantScenePanelProps } from "./AssistantScenePanel";
 export { AssistantWalletProviders } from "./AssistantWalletProviders";
+export { useAssistantWalletAuth } from "./lib/useAssistantWalletAuth";
 export { TransferProposalCard } from "./TransferProposalCard";
 export { WalletAssetsSummary } from "./WalletAssetsSummary";

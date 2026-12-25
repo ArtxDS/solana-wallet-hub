@@ -1,4 +1,5 @@
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { describeWalletDelta, walletDeltaLamports } from "@/lib/solana/activity";
 import { MAX_SUPPORTED_TRANSACTION_VERSION } from "@/lib/solana/transactions";
 import { createServerConnection } from "@/services/solana/connection";
 import type { AssistantContext } from "../schemas";
@@ -26,13 +27,14 @@ export async function explainTransactionTool(
   if (!tx) throw new Error("Transaction not found or RPC timeout.");
   const meta = tx.meta;
   const accountKeys = tx.transaction.message.accountKeys;
-  const balanceDelta = meta ? (meta.postBalances[0] ?? 0) - (meta.preBalances[0] ?? 0) : 0;
+  const feePayerDelta = meta ? (meta.postBalances[0] ?? 0) - (meta.preBalances[0] ?? 0) : 0;
+  const walletDelta = context.address ? walletDeltaLamports(tx, context.address) : null;
 
   return {
     signature,
     status: meta?.err ? "failed" : "success",
-    type: balanceDelta >= 0 ? "received" : "sent",
-    amountSol: Math.abs(balanceDelta) / LAMPORTS_PER_SOL,
+    type: describeWalletDelta(walletDelta),
+    amountSol: Math.abs(walletDelta ?? feePayerDelta) / LAMPORTS_PER_SOL,
     feeSol: (meta?.fee ?? 0) / LAMPORTS_PER_SOL,
     from: accountKeys[0]?.pubkey?.toString() ?? "unknown",
     to: accountKeys[1]?.pubkey?.toString() ?? "unknown",

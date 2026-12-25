@@ -94,7 +94,6 @@ export function SearchCommandDropover({
     : "overview-search-input h-11 min-w-0 flex-1 bg-[var(--sd-mono-bg)] text-sm text-white outline-none placeholder:text-[var(--sd-body)]";
 
   const searchIconSize = isHeader ? 18 : 20;
-  const submitButtonSize = isHeader ? 40 : 48;
   const arrowIconSize = isHeader ? 18 : 21;
   const expandIconSize = isHeader ? 16 : 18;
 
@@ -168,7 +167,7 @@ export function SearchCommandDropover({
         <button
           type="submit"
           aria-label="Inspecionar busca"
-          className={`flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-[var(--sd-accent)] to-[#00d4ba] text-white shadow-[0_0_22px_rgba(20,241,149,0.2)] transition-[filter,transform] hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isHeader ? `h-[${submitButtonSize}px] w-[${submitButtonSize}px]` : "h-12 w-12"}`}
+          className={`flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-[var(--sd-accent)] to-[#00d4ba] text-white shadow-[0_0_22px_rgba(20,241,149,0.2)] transition-[filter,transform] hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isHeader ? "h-10 w-10" : "h-12 w-12"}`}
         >
           <ArrowRight size={arrowIconSize} aria-hidden="true" />
         </button>

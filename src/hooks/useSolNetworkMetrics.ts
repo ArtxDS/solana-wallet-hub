@@ -1,9 +1,11 @@
 "use client";
 
 import { queryKeys } from "@/lib/query-keys";
+import { averageFeeLamports } from "@/lib/solana/fees";
 import { useSolanaNetwork } from "@/providers/SolanaProvider";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { useQuery } from "@tanstack/react-query";
+import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 
 export type SolNetworkMetrics = {
   tps: number | null;
@@ -13,7 +15,6 @@ export type SolNetworkMetrics = {
   error: string | null;
 };
 
-const BASE_FEE_LAMPORTS = 5000;
 const METRICS_REFRESH_INTERVAL_MS = 15_000;
 
 export function useSolNetworkMetrics(): SolNetworkMetrics {
@@ -41,16 +42,10 @@ export function useSolNetworkMetrics(): SolNetworkMetrics {
         }
       }
 
-      const prioritization =
-        fees && fees.length > 0
-          ? fees.reduce((sum, entry) => sum + (entry.prioritizationFee ?? 0), 0) /
-            fees.length
-          : 0;
-
       return {
         tps,
         slotTimeMs,
-        avgFeeSol: (BASE_FEE_LAMPORTS + prioritization) / 1_000_000_000,
+        avgFeeSol: averageFeeLamports(fees) / LAMPORTS_PER_SOL,
       };
     },
     refetchInterval: METRICS_REFRESH_INTERVAL_MS,

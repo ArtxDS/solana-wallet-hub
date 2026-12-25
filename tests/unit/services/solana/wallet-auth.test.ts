@@ -4,7 +4,7 @@ import {
   WALLET_AUTH_FUTURE_TOLERANCE_MS,
   WALLET_AUTH_MAX_AGE_MS,
 } from "@/lib/solana/wallet-auth";
-import { verifyWalletAuth } from "@/services/assistant/security/wallet-auth";
+import { verifyWalletAuth } from "@/services/solana/wallet-auth";
 import { createSignedWalletAuth } from "@tests/support/fixtures/assistant";
 
 vi.mock("@/services/solana/wallet-auth-nonces", () => ({

@@ -39,4 +39,11 @@ describe("Solana error handling", () => {
       "Transação recusada pela carteira.",
     );
   });
+
+  it("recognizes a transaction that expired before confirmation", () => {
+    const error = new Error("Signature abc has expired: block height exceeded.");
+    expect(getSolanaErrorUserMessage(error)).toBe(
+      "O blockhash expirou. Tente a transação novamente.",
+    );
+  });
 });

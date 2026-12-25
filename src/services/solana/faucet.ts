@@ -2,12 +2,12 @@ import {
   Keypair,
   LAMPORTS_PER_SOL,
   PublicKey,
-  sendAndConfirmTransaction,
+  SendTransactionError,
   SystemProgram,
   Transaction,
 } from "@solana/web3.js";
 import bs58 from "bs58";
-import { OperationAbortedError } from "@/utils/timeout";
+import { throwIfAborted } from "@/utils/timeout";
 import { createServerConnection } from "./connection";
 
 const MAX_DESTINATION_BALANCE_LAMPORTS = 0.5 * LAMPORTS_PER_SOL;
@@ -31,11 +31,23 @@ export class FaucetError extends Error {
       | "BALANCE_TOO_HIGH"
       | "FAUCET_LOW_FUNDS"
       | "SEND_FAILED"
+      | "CONFIRMATION_UNKNOWN"
       | "INVALID_KEYPAIR",
   ) {
     super(message);
     this.name = "FaucetError";
   }
+}
+
+function sendFailedError(): FaucetError {
+  return new FaucetError("Não foi possível enviar SOL agora.", "SEND_FAILED");
+}
+
+function confirmationUnknownError(): FaucetError {
+  return new FaucetError(
+    "Não foi possível confirmar o envio.",
+    "CONFIRMATION_UNKNOWN",
+  );
 }
 
 export async function dispatchFaucetSol(
@@ -75,28 +87,45 @@ export async function dispatchFaucetSol(
     throw new FaucetError("Faucet sem fundos no momento.", "FAUCET_LOW_FUNDS");
   }
 
-  const transaction = new Transaction().add(
+  const { blockhash, lastValidBlockHeight } =
+    await connection.getLatestBlockhash("confirmed");
+  const transaction = new Transaction({
+    feePayer: faucetKeypair.publicKey,
+    blockhash,
+    lastValidBlockHeight,
+  }).add(
     SystemProgram.transfer({
       fromPubkey: faucetKeypair.publicKey,
       toPubkey: recipient,
       lamports: amountLamports,
     }),
   );
+  transaction.sign(faucetKeypair);
+  throwIfAborted(signal);
 
+  // From here on the SOL may leave the faucet. Only report a plain failure when
+  // the network says so, otherwise the caller could pay the same wallet twice.
+  let signature: string;
   try {
-    const signature = await sendAndConfirmTransaction(
-      connection,
-      transaction,
-      [faucetKeypair],
-      { commitment: "confirmed" },
-    );
-    if (signal?.aborted) throw new OperationAbortedError();
-    return { signature, amount: config.amountSol };
+    signature = await connection.sendRawTransaction(transaction.serialize(), {
+      preflightCommitment: "confirmed",
+    });
   } catch (error) {
-    if (error instanceof OperationAbortedError) throw error;
-    throw new FaucetError(
-      "Não foi possível enviar SOL agora.",
-      "SEND_FAILED",
-    );
+    if (error instanceof SendTransactionError) throw sendFailedError();
+    throw confirmationUnknownError();
   }
+
+  let failedOnChain: boolean;
+  try {
+    const { value } = await connection.confirmTransaction(
+      { signature, blockhash, lastValidBlockHeight },
+      "confirmed",
+    );
+    failedOnChain = value.err !== null;
+  } catch {
+    throw confirmationUnknownError();
+  }
+
+  if (failedOnChain) throw sendFailedError();
+  return { signature, amount: config.amountSol };
 }

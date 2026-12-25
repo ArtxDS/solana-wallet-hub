@@ -237,7 +237,7 @@ export function OverviewVariant() {
               const amount =
                 delta === null
                   ? "—"
-                  : `${received ? "+" : ""}${(Math.abs(delta) / 1_000_000_000).toLocaleString(
+                  : `${received ? "+" : "-"}${(Math.abs(delta) / 1_000_000_000).toLocaleString(
                       "pt-BR",
                       { maximumFractionDigits: 4 },
                     )} SOL`;

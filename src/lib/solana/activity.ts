@@ -26,6 +26,13 @@ export function walletDeltaLamports(
   return post[index] - pre[index];
 }
 
+export function describeWalletDelta(
+  delta: number | null,
+): "sent" | "received" | "unknown" {
+  if (!delta) return "unknown";
+  return delta > 0 ? "received" : "sent";
+}
+
 export function relativeTime(blockTime: number | null): string {
   if (!blockTime) return "—";
   const diffMs = Date.now() - blockTime * 1000;

@@ -1,10 +1,7 @@
 import "server-only";
 import { WalletAdapterNetwork } from "@solana/wallet-adapter-base";
-import {
-  getSolanaRpcUrlByName as getRpcUrl,
-  resolveSolanaNetwork,
-  type SolanaNetwork,
-} from "@/lib/solana/config";
+import { resolveSolanaNetwork, type SolanaNetwork } from "@/lib/solana/config";
+import { getSolanaRpcUrl } from "@/services/solana/rpc-url";
 import { throwIfAborted, withAbortableTimeout } from "@/utils/timeout";
 import { TOOL_TIMEOUT_MS } from "../config";
 import type { AssistantContext } from "../schemas";
@@ -18,7 +15,7 @@ export function resolveToolNetwork(context: AssistantContext): SolanaNetwork {
 }
 
 export function getToolRpcUrl(context: AssistantContext): string {
-  return getRpcUrl(resolveToolNetwork(context));
+  return getSolanaRpcUrl(resolveToolNetwork(context));
 }
 
 export async function withToolTimeout<T>(

@@ -38,7 +38,7 @@ describe("individual assistant tool handlers", () => {
     vi.useFakeTimers();
     process.env = { ...originalEnv };
     mocks.balance.mockResolvedValue(1.5);
-    mocks.transactions.mockResolvedValue([{ signature: "sig-1", slot: 7, blockTime: 10, status: "confirmed", details: { meta: { postBalances: [2], preBalances: [1] } } }]);
+    mocks.transactions.mockResolvedValue([{ signature: "sig-1", slot: 7, blockTime: 10, status: "confirmed", details: { transaction: { message: { accountKeys: ["sender", address] } }, meta: { preBalances: [10, 0], postBalances: [5, 5] } } }]);
     mocks.faucet.mockResolvedValue({ signature: "faucet-sig", amount: 0.08 });
     mocks.parsedTransaction.mockResolvedValue({
       meta: { err: null, postBalances: [2_000_000_000], preBalances: [1_000_000_000], fee: 5000 },
@@ -82,7 +82,28 @@ describe("individual assistant tool handlers", () => {
 
   it("explains a parsed transaction", async () => {
     const result = await executeTool("explain_transaction", { signature: "valid-signature" }, { network: "devnet" }) as Record<string, unknown>;
-    expect(result).toMatchObject({ signature: "valid-signature", status: "success", type: "received", amountSol: 1, feeSol: 0.000005, from: "from-key", to: "to-key", slot: 8 });
+    expect(result).toMatchObject({ signature: "valid-signature", status: "success", type: "unknown", amountSol: 1, feeSol: 0.000005, from: "from-key", to: "to-key", slot: 8 });
+  });
+
+  it("describes transactions from the wallet's point of view", async () => {
+    const receiver = Keypair.generate().publicKey;
+    const sender = Keypair.generate().publicKey;
+    const transaction = { message: { accountKeys: [{ pubkey: sender }, { pubkey: receiver }] } };
+    const meta = { err: null, preBalances: [3_000_000_000, 0], postBalances: [1_000_000_000, 2_000_000_000], fee: 5000 };
+    mocks.parsedTransaction.mockResolvedValue({ meta, transaction, blockTime: 11, slot: 8 });
+    mocks.transactions.mockResolvedValue([
+      { signature: "sig-1", slot: 8, blockTime: 11, status: "success", details: { meta, transaction } },
+    ]);
+
+    for (const [wallet, type] of [[receiver, "received"], [sender, "sent"]] as const) {
+      const context: AssistantContext = { address: wallet.toBase58(), network: "devnet" };
+      await expect(
+        executeTool("explain_transaction", { signature: "valid-signature" }, context),
+      ).resolves.toMatchObject({ type, amountSol: 2 });
+      await expect(
+        executeTool("get_recent_transactions", {}, context),
+      ).resolves.toMatchObject({ transactions: [{ type }] });
+    }
   });
 
   it("reports network availability and latency", async () => {

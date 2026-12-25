@@ -1,7 +1,7 @@
 import "server-only";
 import { PublicKey } from "@solana/web3.js";
 import { z } from "zod";
-import { getSolanaRpcUrlByName } from "@/lib/solana/config";
+import { getSolanaRpcUrl } from "./rpc-url";
 import { ServiceError } from "@/services/errors";
 
 const DAS_TIMEOUT_MS = 7_000;
@@ -384,7 +384,7 @@ export async function getNftRarity(
 
   if (parsed.data.network !== "mainnet-beta") return null;
 
-  const rpcUrl = getSolanaRpcUrlByName(parsed.data.network);
+  const rpcUrl = getSolanaRpcUrl(parsed.data.network);
   const asset = await fetchDasAsset(rpcUrl, mint.toBase58());
   if (!asset) return null;
 

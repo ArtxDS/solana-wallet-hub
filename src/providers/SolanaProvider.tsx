@@ -2,7 +2,7 @@
 
 import {
   DEFAULT_SOLANA_NETWORK,
-  getSolanaRpcUrl,
+  getRpcProxyUrl,
   isSolanaNetwork,
   NETWORK_LABELS,
   NETWORK_STORAGE_KEY,
@@ -78,7 +78,7 @@ export function SolanaProvider({ children }: { children: React.ReactNode }) {
     }),
     [network, setNetwork],
   );
-  const endpoint = useMemo(() => getSolanaRpcUrl(network), [network]);
+  const endpoint = useMemo(() => getRpcProxyUrl(network), [network]);
 
   return (
     <SolanaNetworkContext.Provider value={networkContextValue}>

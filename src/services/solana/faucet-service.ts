@@ -81,6 +81,15 @@ export async function requestFaucetSol(
     reservation.commit();
     return result;
   } catch (error) {
+    if (error instanceof FaucetError && error.code === "CONFIRMATION_UNKNOWN") {
+      reservation?.commit();
+      throw new FaucetRequestError(
+        "Não foi possível confirmar o envio. Confira seu saldo em alguns minutos.",
+        "CONFIRMATION_UNKNOWN",
+        504,
+      );
+    }
+
     await reservation?.release();
 
     if (error instanceof OperationAbortedError) throw error;

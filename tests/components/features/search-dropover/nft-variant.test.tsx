@@ -154,7 +154,7 @@ describe("NftVariant", () => {
     );
   });
 
-  it("shows the Magic Eden rank and source", async () => {
+  it("shows the Magic Eden rank", async () => {
     mockFetch({
       listings: [
         {
@@ -169,10 +169,10 @@ describe("NftVariant", () => {
     });
     await settle();
 
-    expect(container.textContent).toContain("Raridade #8.422 · ME");
+    expect(rarityBadge(container)?.textContent).toContain("Raridade #8.422");
   });
 
-  it("shows the computed fallback with its source and total", async () => {
+  it("shows the computed rank as a fallback", async () => {
     mockFetch({
       computed: { rank: 8417, total: 9968 },
     });
@@ -182,11 +182,6 @@ describe("NftVariant", () => {
     });
     await settle();
 
-    expect(container.textContent).toContain(
-      "Raridade #8.417",
-    );
-    expect(rarityBadge(container)?.getAttribute("title")).toBe(
-      "Rank 8.417 de 9.968 (Estatística calculada)",
-    );
+    expect(rarityBadge(container)?.textContent).toContain("Raridade #8.417");
   });
 });

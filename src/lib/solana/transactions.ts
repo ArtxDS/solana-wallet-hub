@@ -1,4 +1,5 @@
 import {
+  type BlockhashWithExpiryBlockHeight,
   Connection,
   LAMPORTS_PER_SOL,
   ParsedTransactionWithMeta,
@@ -9,12 +10,21 @@ import {
 } from "@solana/web3.js";
 import { getSolanaErrorMessage } from "./errors";
 
+const CONFIRMATION_TIMEOUT_MS = 120_000;
+const CONFIRMATION_POLL_MS = 1_500;
+// Tolerates RPC nodes that are a few blocks behind each other.
+const EXPIRY_MARGIN_BLOCKS = 10;
+
 export async function createSolTransferTransaction(
   connection: Connection,
   fromPubkey: PublicKey,
   toPubkey: PublicKey,
   lamports: number
-): Promise<{ transaction: VersionedTransaction; estimatedFee: number }> {
+): Promise<{
+  transaction: VersionedTransaction;
+  estimatedFee: number;
+  latestBlockhash: BlockhashWithExpiryBlockHeight;
+}> {
   try {
     const latestBlockhash = await connection.getLatestBlockhash();
 
@@ -36,10 +46,61 @@ export async function createSolTransferTransaction(
 
     const transaction = new VersionedTransaction(message);
 
-    return { transaction, estimatedFee };
+    return { transaction, estimatedFee, latestBlockhash };
   } catch (error) {
     throw new Error(getSolanaErrorMessage(error));
   }
+}
+
+async function readTransferStatus(
+  connection: Connection,
+  signature: string,
+  lastValidBlockHeight: number,
+): Promise<"pending" | "confirmed" | "failed" | "expired"> {
+  // Read the height first: a status still missing after it passed is final.
+  const blockHeight = await connection.getBlockHeight("confirmed");
+  const { value } = await connection.getSignatureStatuses([signature]);
+  const status = value[0];
+
+  if (status?.err) return "failed";
+  if (
+    status?.confirmationStatus === "confirmed" ||
+    status?.confirmationStatus === "finalized"
+  ) {
+    return "confirmed";
+  }
+  return blockHeight > lastValidBlockHeight + EXPIRY_MARGIN_BLOCKS
+    ? "expired"
+    : "pending";
+}
+
+// Polls over HTTP because the RPC proxy has no WebSocket. An RPC hiccup must not
+// look like a failed transfer, or the user could send the same amount again.
+async function waitForConfirmation(
+  connection: Connection,
+  signature: string,
+  lastValidBlockHeight: number,
+): Promise<void> {
+  const deadline = Date.now() + CONFIRMATION_TIMEOUT_MS;
+
+  while (Date.now() < deadline) {
+    const status = await readTransferStatus(
+      connection,
+      signature,
+      lastValidBlockHeight,
+    ).catch(() => "pending" as const);
+
+    if (status === "confirmed") return;
+    if (status === "failed") {
+      throw new Error("A transação foi enviada, mas falhou na rede.");
+    }
+    if (status === "expired") {
+      throw new Error("Transaction expired: block height exceeded.");
+    }
+    await new Promise((resolve) => setTimeout(resolve, CONFIRMATION_POLL_MS));
+  }
+
+  throw new Error("Transaction confirmation timed out.");
 }
 
 export async function executeSolTransfer(
@@ -53,7 +114,7 @@ export async function executeSolTransfer(
   ) => Promise<string>,
   onBeforeSign?: () => void
 ): Promise<string> {
-  const { transaction } = await createSolTransferTransaction(
+  const { transaction, latestBlockhash } = await createSolTransferTransaction(
     connection,
     fromPubkey,
     toPubkey,
@@ -69,10 +130,10 @@ export async function executeSolTransfer(
 
   const signature = await sendTransaction(transaction, connection);
 
-  const latestBlockhash = await connection.getLatestBlockhash();
-  await connection.confirmTransaction(
-    { signature, ...latestBlockhash },
-    'confirmed'
+  await waitForConfirmation(
+    connection,
+    signature,
+    latestBlockhash.lastValidBlockHeight,
   );
 
   return signature;

@@ -1,24 +1,19 @@
 import { ed25519 } from "@noble/curves/ed25519";
 import bs58 from "bs58";
 import { PublicKey } from "@solana/web3.js";
-import { WalletAuthPayloadSchema } from "../schemas";
 import {
   WALLET_AUTH_FUTURE_TOLERANCE_MS,
   WALLET_AUTH_MAX_AGE_MS,
   WALLET_AUTH_NONCE_TTL_SECONDS,
   buildWalletAuthMessage,
 } from "@/lib/solana/wallet-auth";
-import { consumeWalletAuthNonce } from "@/services/solana/wallet-auth-nonces";
-
-export type VerifiedWalletAuth = {
-  address: string;
-  network: "devnet" | "mainnet-beta";
-};
+import { WalletAuthPayloadSchema } from "@/lib/solana/wallet-auth-schema";
+import { consumeWalletAuthNonce, type WalletSession } from "./wallet-auth-nonces";
 
 export async function verifyWalletAuth(
   value: unknown,
   now = Date.now(),
-): Promise<VerifiedWalletAuth | null> {
+): Promise<WalletSession | null> {
   const parsed = WalletAuthPayloadSchema.safeParse(value);
   if (!parsed.success) return null;
   const auth = parsed.data;

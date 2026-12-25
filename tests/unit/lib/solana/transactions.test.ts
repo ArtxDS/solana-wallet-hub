@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
-import { Connection, PublicKey, Transaction } from "@solana/web3.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Connection, PublicKey, VersionedTransaction } from "@solana/web3.js";
+import { getSolanaErrorUserMessage } from "@/lib/solana/errorMessages";
 import {
   executeSolTransfer,
   fetchRecentTransactions,
@@ -9,15 +10,20 @@ import {
 
 const fromPubkey = new PublicKey("11111111111111111111111111111111");
 const toPubkey = new PublicKey("So11111111111111111111111111111111111111112");
+const BLOCKHASH = toPubkey.toBase58();
 
 function createConnectionMock() {
   return {
     getLatestBlockhash: vi.fn().mockResolvedValue({
-      blockhash: new Uint8Array(32),
+      blockhash: BLOCKHASH,
+      lastValidBlockHeight: 100,
     }),
     getFeeForMessage: vi.fn().mockResolvedValue({ value: 5000 }),
     simulateTransaction: vi.fn().mockResolvedValue({ value: { err: null } }),
-    confirmTransaction: vi.fn().mockResolvedValue({ context: { slot: 1 } }),
+    getBlockHeight: vi.fn().mockResolvedValue(50),
+    getSignatureStatuses: vi.fn().mockResolvedValue({
+      value: [{ err: null, confirmationStatus: "confirmed" }],
+    }),
   } as unknown as Connection;
 }
 
@@ -82,6 +88,10 @@ describe("fetchRecentTransactions", () => {
 });
 
 describe("executeSolTransfer", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("signs and confirms the transaction", async () => {
     const connection = createConnectionMock();
     const sendTransaction = vi.fn().mockResolvedValue("signature");
@@ -96,8 +106,11 @@ describe("executeSolTransfer", () => {
 
     expect(signature).toBe("signature");
     expect(sendTransaction).toHaveBeenCalledTimes(1);
-    expect(sendTransaction.mock.calls[0][0]).toBeInstanceOf(Transaction);
-    expect(connection.confirmTransaction).toHaveBeenCalledTimes(1);
+    expect(sendTransaction.mock.calls[0][0]).toBeInstanceOf(VersionedTransaction);
+    expect(connection.getLatestBlockhash).toHaveBeenCalledTimes(1);
+    expect(connection.getSignatureStatuses).toHaveBeenCalledExactlyOnceWith([
+      "signature",
+    ]);
   });
 
   it("notifies the caller right before asking for the signature", async () => {
@@ -139,5 +152,71 @@ describe("executeSolTransfer", () => {
     ).rejects.toThrow("A simulação da transação falhou.");
 
     expect(sendTransaction).not.toHaveBeenCalled();
+  });
+
+  const transfer = (connection: Connection) =>
+    executeSolTransfer(
+      connection,
+      fromPubkey,
+      toPubkey,
+      1_000_000,
+      vi.fn().mockResolvedValue("signature"),
+    );
+
+  it("fails when the network rejects the confirmed transaction", async () => {
+    const connection = createConnectionMock();
+    vi.mocked(connection.getSignatureStatuses).mockResolvedValue({
+      context: { slot: 1 },
+      value: [
+        {
+          slot: 1,
+          confirmations: 1,
+          err: { InstructionError: [0, "Custom"] },
+          confirmationStatus: "confirmed",
+        },
+      ],
+    });
+
+    await expect(transfer(connection)).rejects.toThrow(
+      "A transação foi enviada, mas falhou na rede.",
+    );
+  });
+
+  it("keeps waiting while the transaction is pending or the RPC fails", async () => {
+    vi.useFakeTimers();
+    const connection = createConnectionMock();
+    vi.mocked(connection.getSignatureStatuses)
+      .mockResolvedValueOnce({ context: { slot: 1 }, value: [null] })
+      .mockRejectedValueOnce(new Error("429 Too Many Requests"));
+
+    const result = transfer(connection);
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    await expect(result).resolves.toBe("signature");
+    expect(connection.getSignatureStatuses).toHaveBeenCalledTimes(3);
+  });
+
+  it("reports an expired transaction once it can no longer land", async () => {
+    const connection = createConnectionMock();
+    vi.mocked(connection.getBlockHeight).mockResolvedValue(500);
+    vi.mocked(connection.getSignatureStatuses).mockResolvedValue({
+      context: { slot: 1 },
+      value: [null],
+    });
+
+    await expect(transfer(connection)).rejects.toThrow("block height exceeded");
+  });
+
+  it("asks the user to check the history when it cannot confirm", async () => {
+    vi.useFakeTimers();
+    const connection = createConnectionMock();
+    vi.mocked(connection.getBlockHeight).mockRejectedValue(new Error("offline"));
+
+    const result = transfer(connection).catch((error) => error);
+    await vi.advanceTimersByTimeAsync(130_000);
+
+    expect(getSolanaErrorUserMessage(await result)).toContain(
+      "Confira seu histórico antes de enviar de novo",
+    );
   });
 });

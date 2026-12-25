@@ -1439,6 +1439,11 @@ background:
   margin-top: 8px;
 }
 
+.wallet-pass-aside-content .wallet-pass-action {
+  width: 100%;
+  margin-top: 12px;
+}
+
 .wallet-pass-aside-content .wallet-pass-receive-section {
   margin-top: 12px;
   padding-top: 12px;

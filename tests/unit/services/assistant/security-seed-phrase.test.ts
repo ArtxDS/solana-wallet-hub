@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { Keypair } from "@solana/web3.js";
+import bs58 from "bs58";
 import { containsSeedPhrase } from "@/services/assistant/security/seed-phrase";
+import { createSignedWalletAuth } from "@tests/support/fixtures/assistant";
 import { SEED_PHRASE } from "@tests/support/fixtures/solana";
 
 describe("containsSeedPhrase", () => {
-  it("detects consecutive words and long base58 keys", () => {
+  it("detects consecutive words and base58 secret keys", () => {
     expect(containsSeedPhrase(SEED_PHRASE)).toBe(true);
-    expect(containsSeedPhrase(`key ${"1".repeat(88)}`)).toBe(true);
+    expect(containsSeedPhrase(`key ${bs58.encode(Keypair.generate().secretKey)}`)).toBe(true);
     expect(containsSeedPhrase("please check my wallet balance")).toBe(false);
   });
 
@@ -45,5 +48,18 @@ describe("containsSeedPhrase", () => {
     expect(
       containsSeedPhrase("qual é o saldo da minha carteira na rede devnet agora?"),
     ).toBe(false);
+  });
+
+  it("does not mistake transaction signatures for secret keys", () => {
+    for (let index = 0; index < 20; index += 1) {
+      const { signature } = createSignedWalletAuth();
+
+      expect(containsSeedPhrase(`explique a transação ${signature}`)).toBe(false);
+      expect(
+        containsSeedPhrase(
+          `Transferência concluída: 0.100000 SOL para 6mgu...yieA. Assinatura: ${signature}`,
+        ),
+      ).toBe(false);
+    }
   });
 });

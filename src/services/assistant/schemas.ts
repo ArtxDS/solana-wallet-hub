@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WalletAuthPayloadSchema } from "@/lib/solana/wallet-auth-schema";
 import { MAX_MESSAGE_LENGTH, MAX_REQUEST_MESSAGES } from "./config";
 
 const MessagePartSchema = z.discriminatedUnion("type", [
@@ -17,22 +18,13 @@ export const ChatMessageSchema = z.object({
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
-export const WalletAuthPayloadSchema = z.object({
-  address: z.string().min(1),
-  network: z.enum(["devnet", "mainnet-beta"]),
-  message: z.string().min(1).max(1000),
-  signature: z.string().min(1).max(200),
-  issuedAt: z.number().int().nonnegative(),
-  nonce: z.string().min(8).max(128),
-}).strict();
-
 export const ContextSchema = z.object({
   address: z.string().nullable().optional(),
   network: z.enum(["devnet", "mainnet-beta"]).optional(),
   mode: z.enum(["balance", "send", "network"]).nullable().optional(),
   isMainnet: z.boolean().optional(),
   walletAuth: WalletAuthPayloadSchema.optional(),
-}).passthrough();
+});
 
 export const RequestSchema = z.object({
   protocolVersion: z.string(),

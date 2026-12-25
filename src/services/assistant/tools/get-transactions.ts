@@ -1,4 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
+import { describeWalletDelta, walletDeltaLamports } from "@/lib/solana/activity";
 import { getRecentTransactions } from "@/services/solana/history";
 import type { AssistantContext } from "../schemas";
 import { toolInputSchemas } from "./schemas";
@@ -21,22 +22,13 @@ export async function getTransactionsTool(
   );
 
   return {
-    transactions: txs.map((tx) => {
-      let type = "unknown";
-      if (tx.details?.meta) {
-        const preBalance = tx.details.meta.preBalances[0] ?? 0;
-        const postBalance = tx.details.meta.postBalances[0] ?? 0;
-        type = postBalance < preBalance ? "sent" : "received";
-      }
-
-      return {
-        signature: tx.signature,
-        slot: tx.slot,
-        blockTime: tx.blockTime,
-        status: tx.status,
-        type,
-      };
-    }),
+    transactions: txs.map((tx) => ({
+      signature: tx.signature,
+      slot: tx.slot,
+      blockTime: tx.blockTime,
+      status: tx.status,
+      type: describeWalletDelta(walletDeltaLamports(tx.details, address)),
+    })),
     count: txs.length,
   };
 }

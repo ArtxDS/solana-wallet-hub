@@ -18,28 +18,19 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/favicon/favicon.svg",
-        type: "image/svg+xml",
-      },
-      {
         url: "/favicon/favicon.ico",
         type: "image/x-icon",
         sizes: "any",
       },
       {
-        url: "/favicon/favicon-96x96.png",
+        url: "/favicon/favicon-16x16.png",
         type: "image/png",
-        sizes: "96x96",
+        sizes: "16x16",
       },
       {
-        url: "/favicon/web-app-manifest-192x192.png",
+        url: "/favicon/favicon-32x32.png",
         type: "image/png",
-        sizes: "192x192",
-      },
-      {
-        url: "/favicon/web-app-manifest-512x512.png",
-        type: "image/png",
-        sizes: "512x512",
+        sizes: "32x32",
       },
     ],
     apple: [

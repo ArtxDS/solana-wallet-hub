@@ -8,12 +8,10 @@ import { normalizeAssistantContext, WalletContextError } from "./security/wallet
 import { RequestSchema } from "./schemas";
 import { createAssistantStreamResponse } from "./streaming/assistant-stream";
 import { createSeedWarningResponse } from "./streaming/seed-warning";
+import { setWalletSessionCookie } from "@/services/solana/wallet-session";
 import { jsonError } from "@/utils/http-response";
 import { getRequestIp } from "@/utils/request-ip";
 import { createRequestLogger } from "@/utils/request-logging";
-
-const WALLET_SESSION_COOKIE = "swa_session";
-const WALLET_SESSION_MAX_AGE_SECONDS = 60 * 60;
 
 export async function handleAssistantRequest(request: Request): Promise<Response> {
   const logger = createRequestLogger("assistant.request");
@@ -96,13 +94,7 @@ export async function handleAssistantRequest(request: Request): Promise<Response
   );
 
   response.headers.set("X-Request-Id", logger.requestId);
-  if (walletSessionId) {
-    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-    response.headers.set(
-      "Set-Cookie",
-      `${WALLET_SESSION_COOKIE}=${walletSessionId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${WALLET_SESSION_MAX_AGE_SECONDS}${secure}`,
-    );
-  }
+  if (walletSessionId) setWalletSessionCookie(response, walletSessionId);
 
   return response;
 }

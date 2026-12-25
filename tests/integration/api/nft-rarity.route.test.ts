@@ -70,6 +70,21 @@ describe("GET /api/nft/rarity route", () => {
     });
   });
 
+  it("limits how often one visitor can ask", async () => {
+    const ask = () =>
+      GET(
+        new Request("http://localhost:3000/api/nft/rarity?mint=x", {
+          headers: { "x-real-ip": "203.0.113.50" },
+        }),
+      );
+    for (let index = 0; index < 30; index += 1) {
+      expect((await ask()).status).toBe(200);
+    }
+
+    expect((await ask()).status).toBe(429);
+    expect(mocks.getNftRarity).toHaveBeenCalledTimes(30);
+  });
+
   it("maps validation errors to 400", async () => {
     const { NftRarityQueryError } = await import(
       "@/services/solana/nft-rarity"

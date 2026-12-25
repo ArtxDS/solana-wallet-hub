@@ -3,9 +3,10 @@ import { queryKeys } from "@/lib/query-keys";
 import { isValidSolanaAddress } from "@/lib/solana/validation";
 import { useSolanaNetwork } from "@/providers/SolanaProvider";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import type { PublicKey } from "@solana/web3.js";
+import { useQuery } from "@tanstack/react-query";
+
+const BALANCE_REFRESH_INTERVAL_MS = 15_000;
 
 function getAddressString(
   address: string | PublicKey | null | undefined,
@@ -23,7 +24,6 @@ export function useSolanaBalance(address?: string | PublicKey) {
   const addressString = getAddressString(resolved);
 
   const valid = !!addressString && isValidSolanaAddress(addressString);
-  const queryClient = useQueryClient();
 
   const query = useQuery({
     queryKey: queryKeys.balance(addressString, network),
@@ -33,26 +33,8 @@ export function useSolanaBalance(address?: string | PublicKey) {
     },
     enabled: valid,
     staleTime: 30_000,
+    refetchInterval: BALANCE_REFRESH_INTERVAL_MS,
   });
-
-  useEffect(() => {
-    if (!addressString || !valid) return;
-    const pubkey = new PublicKey(addressString);
-    const subscriptionId = connection.onAccountChange(
-      pubkey,
-      (accountInfo) => {
-        queryClient.setQueryData(
-          queryKeys.balance(addressString, network),
-          accountInfo.lamports / LAMPORTS_PER_SOL,
-        );
-      },
-      { commitment: "confirmed" },
-    );
-
-    return () => {
-      connection.removeAccountChangeListener(subscriptionId);
-    };
-  }, [connection, addressString, network, valid, queryClient]);
 
   return {
     balance: query.data ?? null,

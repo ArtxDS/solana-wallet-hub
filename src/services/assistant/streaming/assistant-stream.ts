@@ -39,7 +39,6 @@ export function createAssistantStreamResponse(
   const encoder = new TextEncoder();
   const abortController = new AbortController();
   let finalStatus = "completed";
-  let sideEffectRisk = false;
   let markCancelled: (() => void) | null = null;
 
   const stream = new ReadableStream<Uint8Array>({
@@ -147,7 +146,6 @@ export function createAssistantStreamResponse(
             if (execution.status === "cancelled") return;
 
             parsedTools.push(execution.parsed);
-            if (execution.hasSideEffect) sideEffectRisk = true;
 
             throwIfAborted(abortController.signal);
 
@@ -221,14 +219,13 @@ export function createAssistantStreamResponse(
           return;
         }
 
-        const safe = toSafeStreamError(error, { sideEffectRisk });
+        const safe = toSafeStreamError(error);
         enqueue({
           type: "error",
           error: {
             code: safe.code,
             message: safe.message,
             retryable: safe.retryable,
-            ...(sideEffectRisk ? { details: { side_effect_risk: true } } : {}),
           },
         });
         enqueue({ type: "run-end", runId, status: "error" });

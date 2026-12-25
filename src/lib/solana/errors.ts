@@ -4,6 +4,7 @@ export type SolanaErrorCode =
   | "wallet_not_connected"
   | "insufficient_funds"
   | "blockhash_expired"
+  | "confirmation_unknown"
   | "rate_limited"
   | "network_unavailable"
   | "invalid_account_data"
@@ -41,9 +42,14 @@ export function getSolanaErrorCode(error: unknown): SolanaErrorCode {
   if (
     message.includes("blockhash not found") ||
     message.includes("transactionexpiredblockheightexceedederror") ||
-    message.includes("the blockhash expired")
+    message.includes("the blockhash expired") ||
+    message.includes("block height exceeded")
   ) {
     return "blockhash_expired";
+  }
+
+  if (message.includes("confirmation timed out")) {
+    return "confirmation_unknown";
   }
 
   if (message.includes("too many requests") || message.includes("429")) {
@@ -77,6 +83,8 @@ export function getSolanaErrorMessage(error: unknown): string {
       return "Insufficient funds for the transaction (including fees).";
     case "blockhash_expired":
       return "The blockhash expired. Please try the transaction again.";
+    case "confirmation_unknown":
+      return "The transaction was sent but could not be confirmed. Check your history before sending again.";
     case "rate_limited":
       return "Request rate limit reached. Please try again later.";
     case "network_unavailable":

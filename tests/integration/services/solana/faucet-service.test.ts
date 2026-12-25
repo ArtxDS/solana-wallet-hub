@@ -41,7 +41,7 @@ describe("requestFaucetSol policy", () => {
   beforeEach(() => {
     process.env = {
       ...process.env,
-      NEXT_PUBLIC_DEVNET_RPC_URL: "https://devnet.example/rpc",
+      SOLANA_DEVNET_RPC_URL: "https://devnet.example/rpc",
       FAUCET_SECRET_KEY: "server-secret",
       UPSTASH_REDIS_REST_URL: "https://redis.example.test",
       UPSTASH_REDIS_REST_TOKEN: "redis-token",
@@ -112,6 +112,18 @@ describe("requestFaucetSol policy", () => {
       status: 400,
     });
     expect(redisMock.del).toHaveBeenCalled();
+  });
+
+  it("keeps the cooldown when the payout could not be confirmed", async () => {
+    dispatchMock.mockRejectedValueOnce(
+      new FaucetError("not confirmed", "CONFIRMATION_UNKNOWN"),
+    );
+
+    await expect(requestFaucetSol(recipient, { ip: "203.0.113.4" })).rejects.toMatchObject({
+      code: "CONFIRMATION_UNKNOWN",
+      status: 504,
+    });
+    expect(redisMock.del).not.toHaveBeenCalled();
   });
 
   it("fails closed when Redis is not configured", async () => {

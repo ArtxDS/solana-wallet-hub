@@ -25,7 +25,7 @@ export function MascotWithEvents({ size = "fixed", className }: MascotWithEvents
   }, []);
 
   const hasFeaturedMascot =
-    pathname === "/" || pathname === "/overview";
+    pathname === "/" || pathname === "/overview" || pathname === "/chat";
   if (size === "fixed" && hasFeaturedMascot) {
     return null;
   }

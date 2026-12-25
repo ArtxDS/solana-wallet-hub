@@ -165,6 +165,7 @@ export function WalletPassAsideContent({
   balance,
   balanceLoading,
   isDisconnecting,
+  onSend,
   onDisconnect,
 }: WalletIdentityPassProps) {
   const { networkLabel, network, setNetwork } = useSolanaNetwork();
@@ -359,6 +360,15 @@ export function WalletPassAsideContent({
           )}
         </div>
       </section>
+
+      <button
+        type="button"
+        onClick={onSend}
+        className="wallet-pass-action wallet-pass-action--send"
+      >
+        <ArrowUpRight size={15} strokeWidth={2.4} aria-hidden="true" />
+        Enviar
+      </button>
 
       <section className="wallet-pass-receive-section" aria-labelledby="receive-heading">
         <div className="wallet-pass-receive-head">

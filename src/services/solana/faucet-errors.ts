@@ -6,7 +6,8 @@ export type FaucetRequestErrorCode =
   | "IP_RATE_LIMIT"
   | "BALANCE_TOO_HIGH"
   | "FAUCET_LOW_FUNDS"
-  | "SEND_FAILED";
+  | "SEND_FAILED"
+  | "CONFIRMATION_UNKNOWN";
 
 export class FaucetRequestError extends ServiceError {
   constructor(

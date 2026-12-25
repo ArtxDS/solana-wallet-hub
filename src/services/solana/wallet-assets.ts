@@ -1,7 +1,7 @@
 import "server-only";
 import { PublicKey } from "@solana/web3.js";
 import { z } from "zod";
-import { getSolanaRpcUrlByName as getRpcUrl } from "@/lib/solana/config";
+import { getSolanaRpcUrl } from "./rpc-url";
 import { ServiceError } from "@/services/errors";
 import { fetchDasAssets } from "./wallet-assets-das";
 import type { WalletAsset } from "@/types/wallet-assets";
@@ -40,7 +40,7 @@ export async function listWalletAssets(input: {
     throw new WalletAssetsQueryError("Invalid wallet address.", 400);
   }
 
-  const rpcUrl = getRpcUrl(parsed.data.network);
+  const rpcUrl = getSolanaRpcUrl(parsed.data.network);
 
   const dasAssets = await fetchDasAssets(rpcUrl, owner);
   if (dasAssets) return { assets: dasAssets, source: "das" };

@@ -8,7 +8,6 @@ export type AssistantStreamErrorCode =
   | "EMPTY_RESPONSE"
   | "RESPONSE_TOO_LONG"
   | "TOOL_ITERATION_LIMIT"
-  | "SIDE_EFFECT_UNCERTAIN"
   | "INTERNAL_ERROR";
 
 export class AssistantStreamError extends Error {
@@ -74,17 +73,8 @@ function providerStatus(error: unknown): number | undefined {
 
 export function toSafeStreamError(
   error: unknown,
-  options: { sideEffectRisk?: boolean; timedOut?: boolean } = {},
+  options: { timedOut?: boolean } = {},
 ): AssistantStreamError {
-  if (options.sideEffectRisk) {
-    return new AssistantStreamError(
-      "SIDE_EFFECT_UNCERTAIN",
-      "A solicitação pode ter sido concluída antes da falha. Verifique sua carteira antes de tentar novamente.",
-      false,
-      { cause: error },
-    );
-  }
-
   if (error instanceof AssistantStreamError) return error;
 
   if (options.timedOut || isTimeoutError(error)) {

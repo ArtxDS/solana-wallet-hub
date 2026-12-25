@@ -1,8 +1,8 @@
 import "server-only";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { WalletAdapterNetwork } from "@solana/wallet-adapter-base";
-import { getConfiguredRpcUrl } from "@/lib/solana/config";
 import { getRedisCredentials } from "@/services/redis";
+import { getConfiguredRpcUrl } from "./rpc-url";
 
 export const FAUCET_DEFAULT_AMOUNT_SOL = 0.08;
 

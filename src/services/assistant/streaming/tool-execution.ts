@@ -3,7 +3,6 @@ import { executeTool } from "../tools/execute-tool";
 import type { AssistantContext } from "../schemas";
 import { TOOL_TIMEOUT_MS } from "../config";
 import {
-  isAbortError,
   OperationTimeoutError,
   withAbortableTimeout,
 } from "@/utils/timeout";
@@ -20,15 +19,8 @@ export type ToolExecutionResult =
       parsed: ParsedToolCall;
       output: unknown;
       isError: boolean;
-      hasSideEffect: boolean;
     }
   | { status: "cancelled" };
-
-export const FAUCET_TOOL_NAME = "request_devnet_faucet";
-
-export function hasSideEffectRisk(toolName: string): boolean {
-  return toolName === FAUCET_TOOL_NAME;
-}
 
 export function parseToolInput(rawInput: string): Record<string, unknown> {
   let input: unknown = {};
@@ -94,17 +86,11 @@ export async function executeAssistantTool({
   } catch (error) {
     if (signal.aborted || isCancelled()) return { status: "cancelled" };
 
-    if (toolController.signal.aborted && !isAbortError(error)) {
-      output = safeToolErrorMessage(
-        new OperationTimeoutError("A operação demorou mais que o esperado."),
-      );
-      isError = true;
-    } else if (isAbortError(error)) {
-      return { status: "cancelled" };
-    } else {
-      output = safeToolErrorMessage(error);
-      isError = true;
-    }
+    // Past this point only the tool timer can have aborted the controller.
+    output = safeToolErrorMessage(
+      toolController.signal.aborted ? new OperationTimeoutError() : error,
+    );
+    isError = true;
   } finally {
     if (toolTimer) clearTimeout(toolTimer);
     signal.removeEventListener("abort", onStreamAbort);
@@ -126,6 +112,5 @@ export async function executeAssistantTool({
     parsed,
     output,
     isError,
-    hasSideEffect: hasSideEffectRisk(tool.name),
   };
 }

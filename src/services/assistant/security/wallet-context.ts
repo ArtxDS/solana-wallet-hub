@@ -1,15 +1,11 @@
 import "server-only";
 import { PublicKey } from "@solana/web3.js";
 import type { AssistantContext } from "../schemas";
-import { verifyWalletAuth } from "./wallet-auth";
+import { verifyWalletAuth } from "@/services/solana/wallet-auth";
 import {
-  createWalletSession,
-  getWalletSession,
-} from "@/services/solana/wallet-auth-nonces";
-import { WALLET_AUTH_NONCE_TTL_SECONDS } from "@/lib/solana/wallet-auth";
-import { readCookie } from "@/utils/cookies";
-
-const WALLET_SESSION_COOKIE = "swa_session";
+  findWalletSession,
+  openWalletSession,
+} from "@/services/solana/wallet-session";
 
 export class WalletContextError extends Error {
   constructor(
@@ -44,56 +40,41 @@ export async function normalizeAssistantContext(
     throw new WalletContextError("Contexto de rede inconsistente.");
   }
 
-  const sessionId = request ? readCookie(request, WALLET_SESSION_COOKIE) : null;
-  const session = sessionId ? await getWalletSession(sessionId) : null;
+  const requestedNetwork =
+    input.network ?? (typeof input.isMainnet === "boolean" ? network : null);
 
-  let auth = session
-    ? { address: session.address, network: session.network }
+  const session = request
+    ? await findWalletSession(request, { address, network: requestedNetwork })
     : null;
+  const verified =
+    !session && input.walletAuth
+      ? await verifyWalletAuth(input.walletAuth)
+      : null;
 
-  if (!auth && input.walletAuth) {
-    auth = await verifyWalletAuth(input.walletAuth);
-  } else if (auth && input.walletAuth) {
-    const walletAuthAddress = input.walletAuth.address?.trim();
-    const walletAuthNetwork = input.walletAuth.network;
-    if (
-      walletAuthAddress &&
-      walletAuthNetwork &&
-      (walletAuthAddress !== auth.address || walletAuthNetwork !== auth.network)
-    ) {
-      auth = await verifyWalletAuth(input.walletAuth);
-    }
-  }
-
-  if (auth && address && auth.address !== address) {
+  if (verified && address && verified.address !== address) {
     throw new WalletContextError("Autorização da carteira não corresponde ao endereço.", 401);
   }
-  if (auth && input.network && auth.network !== input.network) {
-    throw new WalletContextError("Autorização da carteira não corresponde à rede.", 401);
-  }
-  if (auth && typeof input.isMainnet === "boolean" && input.isMainnet !== (auth.network === "mainnet-beta")) {
+  if (verified && requestedNetwork && verified.network !== requestedNetwork) {
     throw new WalletContextError("Autorização da carteira não corresponde à rede.", 401);
   }
 
+  const auth = session ?? verified;
+
+  // Built field by field so the client can never supply the authenticated identity.
   const normalized: AssistantContext = {
-    ...input,
     address: auth?.address ?? address,
     network: auth?.network ?? network,
     isMainnet: auth ? auth.network === "mainnet-beta" : isMainnet,
+    mode: input.mode,
   };
-  delete normalized.walletAuth;
 
   if (auth) {
     normalized.authenticatedAddress = auth.address;
     normalized.authenticatedNetwork = auth.network;
   }
 
-  if (!session && auth && input.walletAuth) {
-    const createdSessionId = await createWalletSession(
-      auth.address,
-      auth.network,
-      WALLET_AUTH_NONCE_TTL_SECONDS,
-    );
+  if (verified) {
+    const createdSessionId = await openWalletSession(verified);
     if (createdSessionId) normalized.walletSessionId = createdSessionId;
   }
 

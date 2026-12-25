@@ -30,7 +30,7 @@ describe("faucet configuration", () => {
   });
 
   it("resolves the full configuration", () => {
-    process.env.NEXT_PUBLIC_DEVNET_RPC_URL = "https://devnet.example/rpc";
+    process.env.SOLANA_DEVNET_RPC_URL = "https://devnet.example/rpc";
     process.env.FAUCET_SECRET_KEY = "secret";
     process.env.UPSTASH_REDIS_REST_URL = "https://redis.example.test";
     process.env.UPSTASH_REDIS_REST_TOKEN = "redis-token";
@@ -46,6 +46,7 @@ describe("faucet configuration", () => {
   });
 
   it("fails closed when the RPC url is not configured", () => {
+    delete process.env.SOLANA_DEVNET_RPC_URL;
     delete process.env.NEXT_PUBLIC_DEVNET_RPC_URL;
     process.env.FAUCET_SECRET_KEY = "secret";
     process.env.UPSTASH_REDIS_REST_URL = "https://redis.example.test";
@@ -57,7 +58,7 @@ describe("faucet configuration", () => {
   });
 
   it("fails closed when Redis is not configured", () => {
-    process.env.NEXT_PUBLIC_DEVNET_RPC_URL = "https://devnet.example/rpc";
+    process.env.SOLANA_DEVNET_RPC_URL = "https://devnet.example/rpc";
     process.env.FAUCET_SECRET_KEY = "secret";
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;

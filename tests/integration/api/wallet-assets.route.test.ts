@@ -56,6 +56,21 @@ describe("GET /api/wallet/assets route", () => {
     });
   });
 
+  it("limits how often one visitor can ask", async () => {
+    const ask = () =>
+      GET(
+        new Request("http://localhost:3000/api/wallet/assets?address=x", {
+          headers: { "x-real-ip": "203.0.113.51" },
+        }),
+      );
+    for (let index = 0; index < 60; index += 1) {
+      expect((await ask()).status).toBe(200);
+    }
+
+    expect((await ask()).status).toBe(429);
+    expect(mocks.listWalletAssets).toHaveBeenCalledTimes(60);
+  });
+
   it("maps query errors to their status and message", async () => {
     const { WalletAssetsQueryError } = await import(
       "@/services/solana/wallet-assets"

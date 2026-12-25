@@ -2,7 +2,7 @@
 
 import { useConnection } from "@solana/wallet-adapter-react";
 import { useSolanaNetwork } from "@/providers/SolanaProvider";
-import { getSolanaRpcUrlByName } from "@/lib/solana/config";
+import { getRpcProxyUrl } from "@/lib/solana/config";
 import {
   resolveNftRarity,
   type NftRarity,
@@ -159,8 +159,7 @@ export function NftVariant({ query, onBack, onReady }: DropoverVariantProps) {
         mintData = parseMint(new Uint8Array(info.data));
       }
 
-      const rpcUrl = getSolanaRpcUrlByName(network);
-      const asset = await fetchDasAsset(rpcUrl, mint);
+      const asset = await fetchDasAsset(getRpcProxyUrl(network), mint);
 
       let owner: string | null = asset?.ownership?.owner ?? null;
       if (!owner) {
