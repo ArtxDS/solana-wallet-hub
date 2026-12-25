@@ -1,44 +1,51 @@
 "use client";
 
-import { SOL_MINT_ADDRESS } from "@/lib/consts";
+import { queryKeys } from "@/lib/query-keys";
+import { PRICE_API_ENDPOINT, SOL_MINT_ADDRESS } from "@/lib/consts";
+import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { useCallback, useEffect, useState } from "react";
 
 type JupiterPriceResponse = {
   [mintAddress: string]: {
     usdPrice?: number;
+    priceChange24h?: number;
   };
 };
 
-const PRICE_ENDPOINT = `https://lite-api.jup.ag/price/v3?ids=${SOL_MINT_ADDRESS}`;
+const PRICE_ENDPOINT = `${PRICE_API_ENDPOINT}?ids=${SOL_MINT_ADDRESS}`;
+
+const PRICE_REFRESH_INTERVAL_MS = 60_000;
 
 export function useSolPrice() {
-  const [priceUsd, setPriceUsd] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const fetchPrice = useCallback(async () => {
-    try {
+  const query = useQuery({
+    queryKey: queryKeys.solPrice,
+    queryFn: async () => {
       const response = await axios.get<JupiterPriceResponse>(PRICE_ENDPOINT);
-      const nextPrice = response.data[SOL_MINT_ADDRESS]?.usdPrice;
+      const entry = response.data[SOL_MINT_ADDRESS];
+      const nextPrice = entry?.usdPrice;
 
       if (typeof nextPrice !== "number" || !Number.isFinite(nextPrice)) {
         throw new Error("SOL price was not returned");
       }
 
-      setPriceUsd(nextPrice);
-    } catch {
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+      const nextChange = entry?.priceChange24h;
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchPrice();
+      return {
+        priceUsd: nextPrice,
+        change24h:
+          typeof nextChange === "number" && Number.isFinite(nextChange)
+            ? nextChange
+            : null,
+      };
+    },
+    refetchInterval: PRICE_REFRESH_INTERVAL_MS,
+    retry: false,
+  });
 
-    const intervalId = window.setInterval(fetchPrice, 60_000);
-    return () => window.clearInterval(intervalId);
-  }, [fetchPrice]);
-
-  return { priceUsd, isLoading, refetch: fetchPrice };
+  return {
+    priceUsd: query.data?.priceUsd ?? null,
+    change24h: query.data?.change24h ?? null,
+    isLoading: query.isLoading,
+    refetch: query.refetch,
+  };
 }

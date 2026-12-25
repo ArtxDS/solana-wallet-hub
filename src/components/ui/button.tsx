@@ -8,13 +8,13 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-white shadow-[0_0_24px_rgba(153,69,255,0.22)] hover:bg-primary/90 hover:shadow-[0_0_30px_rgba(153,69,255,0.34)]",
+    "bg-primary text-on-primary shadow-[var(--shadow-primary)] hover:bg-primary/90 hover:shadow-[var(--shadow-primary-hover)]",
   secondary:
-    "bg-white/[0.06] text-secondary hover:bg-white/[0.1] hover:text-white",
+    "bg-fill-button text-secondary hover:bg-fill-button-hover hover:text-strong",
   outline:
-    "border border-white/[0.1] bg-transparent text-secondary hover:border-primary/50 hover:bg-primary/[0.06] hover:text-white",
-  ghost: "bg-transparent text-muted hover:bg-white/[0.06] hover:text-white",
-  icon: "bg-transparent text-muted hover:bg-white/[0.07] hover:text-white",
+    "border border-line bg-transparent text-secondary hover:border-primary/50 hover:bg-primary/[0.06] hover:text-strong",
+  ghost: "bg-transparent text-muted hover:bg-fill-button hover:text-strong",
+  icon: "bg-transparent text-muted hover:bg-fill-button hover:text-strong",
 };
 
 export function Button({

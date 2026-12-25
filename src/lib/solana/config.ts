@@ -23,13 +23,27 @@ export function isSolanaNetwork(value: string | null): value is SolanaNetwork {
   );
 }
 
-export function getSolanaRpcUrl(network: SolanaNetwork) {
-  const configuredRpc =
-    network === WalletAdapterNetwork.Mainnet
-      ? process.env.NEXT_PUBLIC_RPC_URL
-      : process.env.NEXT_PUBLIC_DEVNET_RPC_URL;
+export function resolveSolanaNetwork(network: string): SolanaNetwork {
+  return network === WalletAdapterNetwork.Mainnet
+    ? WalletAdapterNetwork.Mainnet
+    : WalletAdapterNetwork.Devnet;
+}
 
-  return configuredRpc || "http://127.0.0.1:8899";
+export function getConfiguredRpcUrl(
+  network: SolanaNetwork,
+): string | undefined {
+  return network === WalletAdapterNetwork.Mainnet
+    ? process.env.NEXT_PUBLIC_RPC_URL
+    : process.env.NEXT_PUBLIC_DEVNET_RPC_URL;
+}
+
+export function getSolanaRpcUrl(network: SolanaNetwork) {
+  return (
+    getConfiguredRpcUrl(network) ||
+    (network === WalletAdapterNetwork.Mainnet
+      ? "https://api.mainnet-beta.solana.com"
+      : "https://api.devnet.solana.com")
+  );
 }
 
 export function getExplorerUrl(
@@ -43,8 +57,6 @@ export function getExplorerUrl(
   return `https://explorer.solana.com/${type}/${value}${clusterQuery}`;
 }
 
-export function getExplorerHomeUrl(network: SolanaNetwork) {
-  return network === WalletAdapterNetwork.Mainnet
-    ? "https://explorer.solana.com/"
-    : `https://explorer.solana.com/?cluster=${network}`;
+export function getSolanaRpcUrlByName(network: string): string {
+  return getSolanaRpcUrl(resolveSolanaNetwork(network));
 }
