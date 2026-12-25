@@ -23,13 +23,24 @@ export function isSolanaNetwork(value: string | null): value is SolanaNetwork {
   );
 }
 
-export function getSolanaRpcUrl(network: SolanaNetwork) {
-  const configuredRpc =
-    network === WalletAdapterNetwork.Mainnet
-      ? process.env.NEXT_PUBLIC_RPC_URL
-      : process.env.NEXT_PUBLIC_DEVNET_RPC_URL;
+export function resolveSolanaNetwork(network: string): SolanaNetwork {
+  return network === WalletAdapterNetwork.Mainnet
+    ? WalletAdapterNetwork.Mainnet
+    : WalletAdapterNetwork.Devnet;
+}
 
-  return configuredRpc || "http://127.0.0.1:8899";
+// The browser talks to our own route, so the provider key stays on the server.
+// Wallet adapters infer the cluster from this URL: the path names Devnet, and
+// Mainnet needs its public endpoint spelled out or localhost reads as Localnet.
+export function getRpcProxyUrl(network: SolanaNetwork): string {
+  const origin =
+    typeof window === "undefined" ? "http://localhost" : window.location.origin;
+  const clusterHint =
+    network === WalletAdapterNetwork.Mainnet
+      ? "?cluster=https://api.mainnet-beta.solana.com"
+      : "";
+
+  return `${origin}/api/rpc/${network}${clusterHint}`;
 }
 
 export function getExplorerUrl(
@@ -41,10 +52,4 @@ export function getExplorerUrl(
     network === WalletAdapterNetwork.Mainnet ? "" : `?cluster=${network}`;
 
   return `https://explorer.solana.com/${type}/${value}${clusterQuery}`;
-}
-
-export function getExplorerHomeUrl(network: SolanaNetwork) {
-  return network === WalletAdapterNetwork.Mainnet
-    ? "https://explorer.solana.com/"
-    : `https://explorer.solana.com/?cluster=${network}`;
 }

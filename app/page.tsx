@@ -1,5 +1,5 @@
-import { ResponsiveWalletHome } from "@/components/layout/ResponsiveWalletHome";
+import { WalletHub } from "@/features/wallet/WalletHub";
 
 export default function Home() {
-  return <ResponsiveWalletHome />;
+  return <WalletHub />;
 }

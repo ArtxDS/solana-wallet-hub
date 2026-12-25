@@ -1,75 +1,55 @@
+import { fetchRecentTransactions } from "@/lib/solana/transactions";
+import { queryKeys } from "@/lib/query-keys";
+import { isValidSolanaAddress } from "@/lib/solana/validation";
+import { useSolanaNetwork } from "@/providers/SolanaProvider";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { ParsedTransactionWithMeta } from "@solana/web3.js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import type { PublicKey } from "@solana/web3.js";
+import { useQuery } from "@tanstack/react-query";
+
+// The screens show at most 4, and each one costs a full transaction download.
+const HISTORY_LIMIT = 5;
+
+function getAddressString(
+  address: string | PublicKey | null | undefined,
+): string | undefined {
+  if (!address) return undefined;
+  if (typeof address === "string") return address;
+  return address.toBase58();
+}
 
 export interface HistoryItem {
   signature: string;
+  slot: number;
   blockTime: number | null;
   status: string;
-  details: ParsedTransactionWithMeta;
+  details: Awaited<
+    ReturnType<typeof fetchRecentTransactions>
+  >[number]["details"];
 }
 
-export function useTransactionHistory() {
+export function useTransactionHistory(address?: string | PublicKey) {
   const { connection } = useConnection();
-  const { publicKey } = useWallet();
-  const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const requestIdRef = useRef(0);
+  const { publicKey: walletPublicKey } = useWallet();
+  const { network } = useSolanaNetwork();
+  const resolved = address ?? walletPublicKey;
+  const addressString = getAddressString(resolved);
 
-  const fetchHistory = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
+  const valid = !!addressString && isValidSolanaAddress(addressString);
 
-    if (!publicKey) {
-      setHistory([]);
-      setIsLoading(false);
-      return;
-    }
+  const query = useQuery({
+    queryKey: queryKeys.history(addressString, network),
+    queryFn: async (): Promise<HistoryItem[]> => {
+      if (!addressString || !valid) throw new Error("Invalid address");
+      return fetchRecentTransactions(connection, addressString, HISTORY_LIMIT);
+    },
+    enabled: valid,
+    staleTime: 60_000,
+  });
 
-    try {
-      setIsLoading(true);
-      const signatures = await connection.getSignaturesForAddress(publicKey, {
-        limit: 10,
-      });
-
-      if (requestId !== requestIdRef.current) return;
-
-      if (signatures.length === 0) {
-        setHistory([]);
-        return;
-      }
-
-      const transactions = await connection.getParsedTransactions(
-        signatures.map((s) => s.signature),
-        { maxSupportedTransactionVersion: 0 },
-      );
-
-      const formattedHistory: HistoryItem[] = signatures
-        .map((sigInfo, index) => {
-          const tx = transactions[index];
-          return {
-            signature: sigInfo.signature,
-            blockTime: sigInfo.blockTime ?? null,
-            status: sigInfo.err ? "failed" : "success",
-            details: tx as ParsedTransactionWithMeta,
-          };
-        })
-        .filter((h) => h.details !== null);
-
-      if (requestId !== requestIdRef.current) return;
-
-      setHistory(formattedHistory);
-    } catch {
-      if (requestId !== requestIdRef.current) return;
-    } finally {
-      if (requestId === requestIdRef.current) setIsLoading(false);
-    }
-  }, [connection, publicKey]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHistory([]);
-    fetchHistory();
-  }, [fetchHistory]);
-
-  return { history, isLoading, refetch: fetchHistory };
+  return {
+    history: query.data ?? [],
+    isLoading: query.isLoading,
+    error: query.error ?? null,
+    refetch: query.refetch,
+  };
 }

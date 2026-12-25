@@ -1,44 +1,27 @@
 "use client";
 
-import { SOL_MINT_ADDRESS } from "@/lib/consts";
-import axios from "axios";
-import { useCallback, useEffect, useState } from "react";
+import { queryKeys } from "@/lib/query-keys";
+import type { SolPrice } from "@/lib/sol-price";
+import { useQuery } from "@tanstack/react-query";
 
-type JupiterPriceResponse = {
-  [mintAddress: string]: {
-    usdPrice?: number;
-  };
-};
-
-const PRICE_ENDPOINT = `https://lite-api.jup.ag/price/v3?ids=${SOL_MINT_ADDRESS}`;
+const PRICE_REFRESH_INTERVAL_MS = 60_000;
 
 export function useSolPrice() {
-  const [priceUsd, setPriceUsd] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const query = useQuery({
+    queryKey: queryKeys.solPrice,
+    queryFn: async (): Promise<SolPrice> => {
+      const response = await fetch("/api/price");
+      if (!response.ok) throw new Error("Preço indisponível");
+      return (await response.json()) as SolPrice;
+    },
+    refetchInterval: PRICE_REFRESH_INTERVAL_MS,
+    retry: false,
+  });
 
-  const fetchPrice = useCallback(async () => {
-    try {
-      const response = await axios.get<JupiterPriceResponse>(PRICE_ENDPOINT);
-      const nextPrice = response.data[SOL_MINT_ADDRESS]?.usdPrice;
-
-      if (typeof nextPrice !== "number" || !Number.isFinite(nextPrice)) {
-        throw new Error("SOL price was not returned");
-      }
-
-      setPriceUsd(nextPrice);
-    } catch {
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchPrice();
-
-    const intervalId = window.setInterval(fetchPrice, 60_000);
-    return () => window.clearInterval(intervalId);
-  }, [fetchPrice]);
-
-  return { priceUsd, isLoading, refetch: fetchPrice };
+  return {
+    priceUsd: query.data?.priceUsd ?? null,
+    change24h: query.data?.change24h ?? null,
+    isLoading: query.isLoading,
+    refetch: query.refetch,
+  };
 }

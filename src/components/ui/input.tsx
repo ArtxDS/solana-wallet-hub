@@ -28,7 +28,7 @@ export function Input({
       <div className="relative">
         <input
           id={inputId}
-          className={`h-12 w-full rounded-xl border bg-white/[0.035] px-4 text-[15px] text-foreground outline-none transition placeholder:text-muted/55 focus:border-primary/70 focus:bg-primary/[0.035] focus:ring-2 focus:ring-primary/15 ${suffix ? "pr-20" : ""} ${error ? "border-danger/70 focus:border-danger" : "border-white/[0.1]"} ${className}`}
+          className={`h-12 w-full rounded-xl border bg-fill-subtle px-4 text-[15px] text-foreground outline-none transition placeholder:text-muted/55 focus:border-primary/70 focus:bg-primary/[0.035] focus:ring-2 focus:ring-primary/15 ${suffix ? "pr-20" : ""} ${error ? "border-danger/70 focus:border-danger" : "border-line"} ${className}`}
           aria-invalid={Boolean(error)}
           {...props}
         />
@@ -39,5 +39,3 @@ export function Input({
     </div>
   );
 }
-
-export type { InputProps };

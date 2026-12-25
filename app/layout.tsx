@@ -1,12 +1,7 @@
-import { Header } from "@/components/layout/Header";
-import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
-import { AppProviders } from "@/components/providers";
+import { ClientShell } from "./client-shell";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Toaster } from "sonner";
-import "./globals.css";
 
-// Use the Geist files bundled with Next so production builds do not need a network request.
 const geistSans = localFont({
   src: "../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
   variable: "--font-geist-sans",
@@ -23,28 +18,19 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/favicon/favicon.svg",
-        type: "image/svg+xml",
-      },
-      {
         url: "/favicon/favicon.ico",
         type: "image/x-icon",
         sizes: "any",
       },
       {
-        url: "/favicon/favicon-96x96.png",
+        url: "/favicon/favicon-16x16.png",
         type: "image/png",
-        sizes: "96x96",
+        sizes: "16x16",
       },
       {
-        url: "/favicon/web-app-manifest-192x192.png",
+        url: "/favicon/favicon-32x32.png",
         type: "image/png",
-        sizes: "192x192",
-      },
-      {
-        url: "/favicon/web-app-manifest-512x512.png",
-        type: "image/png",
-        sizes: "512x512",
+        sizes: "32x32",
       },
     ],
     apple: [
@@ -61,7 +47,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0b0714",
+  themeColor: "#080a10",
 };
 
 export default function RootLayout({
@@ -72,26 +58,12 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-screen bg-background font-sans text-foreground">
-        <AppProviders>
-          <Header />
-          <main className="mx-auto min-h-[calc(100vh-140px)] w-full max-w-310 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-24 min-[640px]:px-5 min-[640px]:pb-10 min-[640px]:pt-[7.25rem] lg:px-8">
-            {children}
-          </main>
-
-          <MobileBottomNav />
-
-          <Toaster
-            position="bottom-right"
-            theme="dark"
-            closeButton={false}
-            toastOptions={{
-              className: "!border-white/[0.1] !bg-[#171026] !text-white",
-            }}
-          />
-        </AppProviders>
+      <body className="min-h-dvh bg-background font-sans text-foreground">
+        <ClientShell>{children}</ClientShell>
       </body>
     </html>
   );

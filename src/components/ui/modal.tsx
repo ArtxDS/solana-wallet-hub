@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { X } from "lucide-react";
+import { createPortal } from "react-dom";
 
 type ModalProps = {
   open: boolean;
@@ -25,37 +26,38 @@ export function Modal({ open, title, description, onClose, children }: ModalProp
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 grid h-dvh place-items-center overflow-y-auto bg-black/60 px-4 py-6 backdrop-blur-md"
+      className="app-modal-backdrop fixed inset-0 z-50 flex h-dvh items-center justify-center overflow-y-auto bg-background/80 p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
-        className="w-full max-w-md rounded-[20px] border border-primary/20 bg-[#16181d] shadow-[0_20px_80px_rgba(0,0,0,0.6),0_0_40px_rgba(153,69,255,0.10)]"
+        className="app-modal-panel w-full max-w-md rounded-[20px] border border-line bg-surface shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
         aria-describedby={description ? "modal-description" : undefined}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-line-soft px-6 py-5">
           <div>
-            <h2 id="modal-title" className="text-lg font-semibold text-white">{title}</h2>
+            <h2 id="modal-title" className="text-lg font-semibold text-strong">{title}</h2>
             {description ? <p id="modal-description" className="mt-1 text-sm text-muted">{description}</p> : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
-            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-fill-hover hover:text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X size={18} />
           </button>
         </div>
         <div className="px-6 py-6">{children}</div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

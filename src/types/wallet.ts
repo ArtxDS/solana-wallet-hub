@@ -4,6 +4,5 @@ export type WalletSnapshot = {
   address: string;
   shortAddress: string;
   balance: string;
-  balanceCaption: string;
   network: string;
 };
